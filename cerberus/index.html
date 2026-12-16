@@ -1,28 +1,47 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e13"><title>Cerberus · Elysium</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#100e13;color:#eadce1;font-family:Georgia,serif;min-height:100svh;display:grid;place-items:center;overflow-x:hidden}main{width:min(100%,760px);padding:24px 22px 36px;text-align:center;position:relative}.mark{font:11px monospace;letter-spacing:.38em;color:#a58f99}.scene{width:min(100%,580px);margin:14px auto -4px;display:block;filter:drop-shadow(0 18px 28px #000)}.eye{fill:#f6a58f;filter:drop-shadow(0 0 5px #ff8b69);animation:pulse 5s ease-in-out infinite}.fog{animation:drift 15s ease-in-out infinite alternate;transform-origin:center}.ember{animation:pulse 3s ease-in-out infinite}h1{font-size:clamp(38px,9vw,68px);font-weight:400;letter-spacing:.19em;margin:10px 0 4px;padding-left:.19em}p{color:#bca9b1;line-height:1.6;margin:8px auto;max-width:430px}.eyebrow{font:10px monospace;letter-spacing:.28em;color:#bc8798;text-transform:uppercase}.action{display:inline-flex;align-items:center;justify-content:center;gap:12px;border:1px solid #a57c8e;color:#f1e3e7;background:#39252e;padding:16px 28px;min-height:52px;width:min(100%,340px);font:13px monospace;letter-spacing:.12em;margin:24px auto 8px;cursor:pointer}.action:disabled{opacity:.5;cursor:not-allowed}a{color:#a58f99;text-underline-offset:4px;font:12px monospace}footer{margin-top:25px}.status{font:11px monospace;color:#bca9b1;letter-spacing:.06em}.status:before{content:'◆ ';color:#b48592}.local{display:inline-block;margin-top:16px}.action:focus-visible,a:focus-visible{outline:2px solid #efafc3;outline-offset:4px}@keyframes pulse{50%{opacity:.55}}@keyframes drift{from{transform:translateX(-25px)}to{transform:translateX(25px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-height:700px){.scene{max-height:42vh}main{padding-top:12px}h1{margin-top:0}}
-</style></head><body><main>
-<div class="mark">ELYSIUM / THE THRESHOLD</div>
-<svg class="scene" viewBox="0 0 600 410" role="img" aria-label="Three-headed guardian silhouetted before monumental iron gates">
-<defs><linearGradient id="stone" x2="0" y2="1"><stop stop-color="#3d333e"/><stop offset="1" stop-color="#15121a"/></linearGradient><linearGradient id="iron"><stop stop-color="#15121a"/><stop offset=".5" stop-color="#39303b"/><stop offset="1" stop-color="#15121a"/></linearGradient><radialGradient id="glow"><stop stop-color="#a35b61" stop-opacity=".28"/><stop offset="1" stop-color="#110e14" stop-opacity="0"/></radialGradient><linearGradient id="fur" x2="0" y2="1"><stop stop-color="#29232b"/><stop offset="1" stop-color="#09080c"/></linearGradient></defs>
-<ellipse cx="300" cy="205" rx="300" ry="220" fill="url(#glow)"/>
-<path d="M70 370V152Q70 25 300 12Q530 25 530 152V370H70Z" fill="#18141c" stroke="#51414c" stroke-width="2"/>
-<path d="M105 365V155Q105 54 300 40Q495 54 495 155V365" fill="#0c0b10" stroke="url(#stone)" stroke-width="21"/>
-<g stroke="#5a4954" stroke-width="1" opacity=".6"><path d="M76 170h36m-36 52h36m-36 52h36m-36 52h36M488 170h36m-36 52h36m-36 52h36m-36 52h36M118 104l29 17M169 58l17 33M244 31l8 35M356 31l-8 35M431 58l-17 33M482 104l-29 17"/></g>
-<g fill="url(#iron)" stroke="#64505b" stroke-width="1"><path d="M125 359V158Q125 87 295 58V359Z"/><path d="M305 58Q475 87 475 158V359H305Z"/></g>
-<g stroke="#88707b" opacity=".5" fill="none" stroke-width="3"><path d="M145 145V352"/><path d="M169 134V352"/><path d="M193 123V352"/><path d="M217 112V352"/><path d="M241 102V352"/><path d="M265 91V352"/><path d="M335 91V352"/><path d="M359 102V352"/><path d="M383 112V352"/><path d="M407 123V352"/><path d="M431 134V352"/><path d="M455 145V352"/><path d="M125 194H475M125 315H475M125 340H475M300 64V360"/><path d="M150 160Q220 105 280 160Q220 215 150 160ZM320 160Q380 105 450 160Q380 215 320 160Z"/></g>
-<circle cx="300" cy="115" r="22" fill="#1b141c" stroke="#947481"/><path d="m300 97 15 18-15 18-15-18Z" fill="none" stroke="#bd8997"/>
-<g fill="#1b151c" stroke="#55424c"><path d="M38 142h36v225H38zM526 142h36v225h-36z"/><path d="M32 141h48l-7-15H39zM520 141h48l-7-15h-34z"/></g><g class="ember" fill="#d38770"><path d="M56 126Q34 107 58 75Q53 102 65 98Q80 116 56 126ZM544 126Q522 107 546 75Q541 102 553 98Q568 116 544 126Z"/></g>
-<g class="fog" fill="#a28a99" opacity=".07"><ellipse cx="190" cy="330" rx="220" ry="20"/><ellipse cx="414" cy="367" rx="220" ry="13"/><ellipse cx="300" cy="390" rx="310" ry="12"/></g>
-<g fill="url(#fur)" stroke="#5b4855" stroke-width="1.8" stroke-linejoin="round"><path d="M180 374Q170 321 205 290L231 255L270 241L330 241L369 255L395 290Q430 321 420 374L397 386H344L331 342H269L256 386H203Z"/><path d="M232 300Q196 284 170 255L138 233L126 204L139 161L156 183L178 175L209 143L219 198L241 220L256 266Z"/><path d="M368 300Q404 284 430 255L462 233L474 204L461 161L444 183L422 175L391 143L381 198L359 220L344 266Z"/><path d="M260 281L235 240L245 196L242 142L274 168L300 158L326 168L358 142L355 196L365 240L340 281L323 297H277Z"/><path d="M266 217L282 202H318L334 217L326 247L300 260L274 247ZM142 215L165 201L190 208L193 236L171 250L148 239ZM458 215L435 201L410 208L407 236L429 250L452 239Z" fill="#100d14"/></g>
-<g class="eye"><path d="m157 194 19 3-5 5-12-3Zm34 1 15-5-5 10-10 1ZM394 190l15 5v6l-10-1Zm30 7 19-3-2 5-12 3ZM261 192l25 7-8 6-14-5Zm53 7 25-7-3 8-14 5Z"/></g>
-<g stroke="#826471" stroke-width="2" fill="none"><path d="M222 282Q300 324 378 282"/><path d="M230 290Q300 329 370 290"/></g><path d="m300 303 11 13-11 13-11-13Z" fill="#aa788b"/>
-<path d="M32 388H568M0 400H600" stroke="#5a4954" opacity=".5"/>
-</svg>
-<div class="eyebrow">Keeper of the private realm</div><h1>CERBERUS.</h1><p>Beyond these gates lies Elysium.<br>Only the rightful owner may pass.</p>
-<button class="action" disabled>REQUEST PASSAGE · DISCORD</button>
-<div class="status" id="status" aria-live="polite">The gates remain sealed.</div><footer><a class="local" href="../">Return to local Elysium</a><p style="font:10px monospace">PRIVATE REALM / AUTHENTICATION IN PREPARATION</p></footer>
-</main><script>
-fetch("https://elysium-api.hu-cz-yeovil.workers.dev/health",{cache:"no-store"}).then(r=>r.json()).then(x=>{if(x.service==="elysium-api"&&x.storage==="connected")document.getElementById("status").textContent="The vault awaits. Passage is not yet authorised."}).catch(()=>{document.getElementById("status").textContent="The guardian is silent. The gates remain sealed."});
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171419"><title>Cerberus · Elysium</title><style>
+*{box-sizing:border-box}body{margin:0;background:#171419;color:#f1e7eb;font:13px ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100svh;display:grid;place-items:center}main{width:min(100%,850px);padding:24px 20px 36px;text-align:center}.top{display:flex;justify-content:space-between;border-bottom:1px solid #463a46;padding-bottom:15px;color:#ad9da9;font-size:10px;letter-spacing:.16em}.scene{width:100%;aspect-ratio:1.43;display:block;margin:18px auto 0;mask-image:linear-gradient(#000 85%,transparent);-webkit-mask-image:linear-gradient(#000 85%,transparent)}.kicker{font-size:10px;letter-spacing:.24em;color:#ad9da9;margin-top:2px}h1{font-size:clamp(32px,8vw,58px);font-weight:400;letter-spacing:-.06em;margin:8px 0 12px}p{color:#ad9da9;line-height:1.7;margin:8px 0}.action{display:block;width:min(100%,360px);margin:24px auto 12px;padding:17px;border:1px solid #7e6475;background:#302733;color:#f1e7eb;font:inherit;letter-spacing:.08em}.action:disabled{opacity:.65}.status{font-size:11px;color:#ad9da9}.status:before{content:'◇ ';color:#d4a2b8}footer{margin-top:24px;border-top:1px solid #463a46;padding-top:16px;display:flex;justify-content:space-between;font-size:10px;color:#ad9da9}a{color:inherit;text-underline-offset:4px}@media(max-width:500px){main{padding:18px 12px 24px}.scene{margin-top:22px;aspect-ratio:1.22}footer{gap:12px;flex-wrap:wrap}}
+</style></head><body><main><div class="top"><span>elysium.</span><span>ACCESS / 001</span></div><canvas class="scene" id="art" role="img" aria-label="Monochrome character art of a three-headed hellhound guarding an immense gothic portal"></canvas><div class="kicker">THE THRESHOLD / PRIVATE REALM</div><h1>cerberus.</h1><p>Only the rightful owner may pass.</p><button class="action" disabled>REQUEST PASSAGE / DISCORD ↗</button><div class="status" id="status" aria-live="polite">The gates remain sealed.</div><footer><a href="../">← Local Elysium</a><span>AUTHENTICATION / LOCKED</span></footer></main>
+<script>
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');const W=800,H=560;
+const source=document.createElement('canvas');source.width=W;source.height=H;const c=source.getContext('2d');
+function rand(i){let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function path(d,fill,stroke,width=1){let p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p)}}
+function grad(x,y,r,stops){let g=c.createRadialGradient(x,y,0,x,y,r);stops.forEach((v,i)=>g.addColorStop(v[0],v[1]));return g}
+function ellipse(x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
+function scene(){
+c.fillStyle='#000';c.fillRect(0,0,W,H);
+c.fillStyle=grad(400,220,380,[[0,'#202020'],[1,'#000']]);c.fillRect(0,0,W,H);
+for(let j=0;j<5;j++){let a=78+j*12,b=722-j*12,top=18+j*14;path('M'+a+' 505 V230 Q'+a+' 105 400 '+top+' Q'+b+' 105 '+b+' 230 V505',null,j%2?'#333':'#555',j%2?5:2)}
+c.save();let arch=new Path2D('M142 505 V240 Q142 150 400 82 Q658 150 658 240 V505Z');c.clip(arch);c.fillStyle='#101010';c.fillRect(140,80,520,430);
+for(let x=148;x<660;x+=23){path('M'+x+' 60V510',null,'#444',4);path('M'+(x+3)+' 60V510',null,'#252525',2)}
+for(let y=195;y<515;y+=75){path('M140 '+y+'H660',null,'#393939',5)}
+path('M155 480Q270 230 400 115Q530 230 645 480 M155 280Q270 420 400 480Q530 420 645 280',null,'#555',3);path('M400 82V510',null,'#666',4);c.restore();
+for(let x of [95,705]){for(let y=210;y<500;y+=32){path('M'+(x-25)+' '+y+'h50',null,'#505050',2)}}
+for(let i=0;i<70;i++){let x=rand(i+700)*800,y=480+rand(i+900)*66;ellipse(x,y,20+rand(i)*65,1+rand(i+10)*4,'#222')}
+const body='M225 526Q203 482 240 413Q253 375 285 349Q308 322 351 313L449 313Q492 322 515 349Q547 375 560 413Q597 482 575 526L503 530L470 456L330 456L297 530Z';
+path(body,grad(400,373,250,[[0,'#aaa'],[.35,'#656565'],[.7,'#292929'],[1,'#101010']]),'#808080',2);
+c.save();c.clip(new Path2D(body));for(let i=0;i<2300;i++){let x=210+rand(i*3+1)*380,y=305+rand(i*3+2)*240;let dx=(x-400)*.065;path('M'+x+' '+y+'q'+dx+' 8 '+(dx*1.4)+' '+(8+rand(i*3+3)*17),null,rand(i+55)>.53?'rgba(220,220,220,.19)':'rgba(0,0,0,.36)',.6+rand(i+66)*1.2)}c.restore();
+function head(x,y,scale,angle,seed){c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);
+const outline='M-112 76Q-121 25 -91 -25L-100 -123Q-64 -113 -36 -67Q0 -85 36 -67Q64 -113 100 -123L91 -25Q121 25 112 76L86 110L59 124L37 164L0 182L-37 164L-59 124L-86 110Z';
+path(outline,grad(-23,-12,190,[[0,'#c4c4c4'],[.28,'#777'],[.55,'#444'],[.85,'#202020'],[1,'#090909']]),'#a0a0a0',2);
+c.save();c.clip(new Path2D(outline));
+for(let i=0;i<2200;i++){let xx=-118+rand(seed+i*3)*236,yy=-125+rand(seed+i*3+1)*310;let a=xx*.07;let len=4+rand(seed+i*3+2)*13;path('M'+xx+' '+yy+'q'+a+' 3 '+(a*1.5)+' '+len,null,rand(seed+i+900)>.45?'rgba(240,240,240,.25)':'rgba(0,0,0,.4)',.5+rand(i+seed)*1.4)}
+c.restore();
+path('M-87 -100L-76 -38L-45 -58Z','#171717','#777',1);path('M87 -100L76 -38L45 -58Z','#171717','#777',1);
+path('M-93 4Q-62 -34 -15 3L-29 28Q-65 11 -89 23Z','#171717');path('M93 4Q62 -34 15 3L29 28Q65 11 89 23Z','#171717');
+path('M-84 5Q-57 -13 -22 9L-32 20Q-61 18 -84 5Z','#e4e4e4');path('M84 5Q57 -13 22 9L32 20Q61 18 84 5Z','#e4e4e4');
+ellipse(-51,7,3,8,'#111');ellipse(51,7,3,8,'#111');
+path('M-16 12Q-46 42 -52 84Q-40 108 0 115Q40 108 52 84Q46 42 16 12Z',grad(0,60,82,[[0,'#b2b2b2'],[.45,'#666'],[1,'#252525']]));
+path('M-35 80Q0 65 35 80L27 95L0 108L-27 95Z','#101010','#8a8a8a',1);ellipse(-13,82,8,3,'#a0a0a0');ellipse(13,82,8,3,'#a0a0a0');
+path('M-53 105Q0 128 53 105L40 143Q0 170 -40 143Z','#080808','#707070',2);
+for(let side of [-1,1]){for(let i=0;i<5;i++){let xx=side*(12+i*7);path('M'+(xx-4)+' '+(119-i*1.5)+'L'+(xx+4)+' '+(119-i*1.5)+'L'+xx+' '+(130+(i===4?10:0))+'Z','#bfbfbf')}for(let i=0;i<5;i++){let xx=side*(48+i*9);path('M'+xx+' '+(57+i*5)+'l'+(side*21)+' 8',null,'#a0a0a0',.7)}}
+path('M-17 111L0 118L17 111',null,'#aaa',1.5);c.restore()}
+head(248,254,.89,-.29,12000);head(552,254,.89,.29,21000);head(400,216,1.04,0,31000);
+path('M269 390Q400 454 531 390',null,'#a0a0a0',9);for(let i=0;i<19;i++){let x=275+i*14,y=395+Math.sin(i/18*Math.PI)*29;ellipse(x,y,3.4,3.4,'#ddd')}path('M400 428l12 18-12 18-12-18Z','#c0c0c0','#eee',1);
+}
+scene();const pixels=c.getImageData(0,0,W,H).data;const glyphs=' .,:;irsX253hMHGS#9B&@';
+function draw(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const cw=rect.width,ch=rect.height;const cols=cw<500?132:192,cell=cw/cols,line=cell*1.65,rows=Math.floor(ch/line);ctx.font=(cell*1.5)+'px monospace';ctx.textBaseline='top';ctx.textAlign='center';for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){let sx=Math.floor((x+.5)/cols*W),sy=Math.floor((y+.5)/rows*H),v=pixels[(sy*W+sx)*4]/255;if(v<.035)continue;let n=rand(x+y*cols),idx=Math.min(glyphs.length-1,Math.floor(Math.pow(v,.75)*(glyphs.length-1)+(n-.5)*2));if(idx<1)continue;let a=Math.min(1,Math.pow(v,.65)*1.2);ctx.fillStyle='rgba(241,231,235,'+a.toFixed(3)+')';ctx.fillText(glyphs[idx],(x+.5)*cell,y*line)}}}
+draw();new ResizeObserver(draw).observe(canvas);
+fetch("https://elysium-api.hu-cz-yeovil.workers.dev/health",{cache:"no-store"}).then(r=>r.json()).then(x=>{if(x.service==="elysium-api"&&x.storage==="connected")document.getElementById("status").textContent="Vault connected / passage not yet authorised."}).catch(()=>{document.getElementById("status").textContent="Guardian offline / gates sealed."});
 </script></body></html>
