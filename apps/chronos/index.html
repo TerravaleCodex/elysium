@@ -21,5 +21,6 @@ for(const key of ['showFinance','showExpenses','showIncome','showHolidays']){con
 $('#holidayRegion').onchange=ev=>{s.holidayRegion=ev.target.value;save();render(s,save);document.querySelector('.finance-filter').open=true};
 $('#date').onchange=ev=>{date=ev.target.value||day();render(s,save)};$('#event').onsubmit=ev=>{ev.preventDefault();let x=Object.fromEntries(new FormData(ev.target));x.allDay=!!x.allDay;if(!x.allDay&&x.end<=x.start){alert('End must follow start. Split overnight events into two days.');return}if(x.until&&x.until<x.date){alert('Repeat end must follow start');return}x.id=editing||uid();x.done=e.done||[];if(editing)s.events=s.events.map(y=>y.id===editing?x:y);else s.events.push(x);editing=null;date=x.date;save();render(s,save)}}
 document.querySelector('#account-open').onclick=()=>document.querySelector('#account-dialog').showModal();document.querySelector('#account-close').onclick=()=>document.querySelector('#account-dialog').close();
+document.querySelector('#account-open').onclick=()=>document.querySelector('#account-dialog').showModal();document.querySelector('#account-close').onclick=()=>document.querySelector('#account-dialog').close();
 connect('chronos',{events:[]},render);
 </script></html>
