@@ -1,5 +1,6 @@
 // Calendar-month schedules. Dates are local calendar dates, not UTC timestamps.
 export function scheduledDate(month,day,weekend='fixed',early=0){
+ if(day==null||day===''||Number(day)===0)return null;
  const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate();
  const d=new Date(y,m-1,Math.min(last,Math.max(1,Number(day))),12);
  const step=n=>d.setDate(d.getDate()+n);
