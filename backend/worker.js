@@ -14,8 +14,27 @@ export default{async fetch(request,env){
  const respond=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
  if(origin&&origin!==ORIGIN)return respond({error:"Forbidden origin"},403);
  if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600"}})}
- if(request.method==="GET"&&["/","/health"].includes(url.pathname)){let storage="unavailable";try{if(env.VAULT){await env.VAULT.list({limit:1});storage="connected"}}catch{}return respond({service:"elysium-api",mode:"owner-backup",storage,authentication:"owner-verification",sync:false,manualBackup:true},storage==="connected"?200:503)}
+ if(request.method==="GET"&&["/","/health"].includes(url.pathname)){let storage="unavailable";try{if(env.VAULT){await env.VAULT.list({limit:1});storage="connected"}}catch{}return respond({service:"elysium-api",mode:"owner-sync",storage,authentication:"owner-verification",sync:true,manualBackup:true},storage==="connected"?200:503)}
  if(url.pathname==="/session"&&request.method==="GET"){const status=await owner(request);return respond({authorized:status===200},status)}
+ if(url.pathname==="/sync"&&["GET","POST"].includes(request.method)){
+ const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);
+ try{
+ const rpc=(name,body)=>fetch(DATA_API+"/rpc/"+name,{method:"POST",headers:{Authorization:request.headers.get("Authorization"),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)});
+ if(request.method==="GET"){const res=await rpc("elysium_sync_read",{});if(!res.ok)return respond({error:"Cloud state unavailable"},503);return respond(await res.json())}
+ const body=JSON.parse(new TextDecoder().decode(await readBounded(request,4096)));
+ if(!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0||!uuid.test(body.backupId||""))return respond({error:"Invalid sync request"},400);
+ const prefix="private/backups/"+body.backupId+"/",stored=await env.VAULT.get(prefix+"manifest.json");if(!stored)return respond({error:"Backup not completed"},409);
+ const manifest=await stored.json(),parts=[];if(manifest.workspaceBytes>12*1024*1024)return respond({error:"Workspace too large"},413);
+ let remaining=manifest.workspaceBytes;for(let i=0;remaining>0;i++){const obj=await env.VAULT.get(prefix+"chunks/"+String(i).padStart(5,"0"),{range:{offset:0,length:Math.min(CHUNK,remaining)}});if(!obj)return respond({error:"Snapshot missing"},409);const bytes=new Uint8Array(await obj.arrayBuffer());if(!bytes.length||bytes.length>remaining)return respond({error:"Snapshot invalid"},409);parts.push(bytes);remaining-=bytes.length}
+ const workspace=JSON.parse(await new Blob(parts).text());if(workspace.format!=="elysium-workspace-v1"||!workspace.workspace||typeof workspace.workspace!=="object")return respond({error:"Invalid workspace"},400);
+ const res=await rpc("elysium_sync_commit",{expected_revision:body.expectedRevision,snapshot:{backupId:body.backupId,workspace,manifest}});if(!res.ok)return respond({error:"Neon commit failed"},503);const result=await res.json();return respond(result,result.conflict?409:200);
+ }catch{return respond({error:"Cloud sync failed"},503)}
+ }
+ const download=url.pathname.match(/^\/backups\/([0-9a-f-]+)\/download\/(\d+)$/);
+ if(download&&request.method==="GET"&&uuid.test(download[1])){
+ const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);
+ try{const prefix="private/backups/"+download[1]+"/",m=await env.VAULT.get(prefix+"manifest.json");if(!m)return respond({error:"Backup missing"},404);const manifest=await m.json(),i=Number(download[2]);if(!Number.isSafeInteger(i)||i<0||i>=manifest.chunkCount)return respond({error:"Invalid chunk"},400);const obj=await env.VAULT.get(prefix+"chunks/"+String(i).padStart(5,"0"));if(!obj)return respond({error:"Chunk missing"},404);return new Response(obj.body,{headers:{...headers,"Content-Type":"application/octet-stream"}})}catch{return respond({error:"Download failed"},503)}
+ }
  const match=url.pathname.match(/^\/backups\/([0-9a-f-]+)\/(chunks\/(\d+)|complete)$/);
  if(!match||!uuid.test(match[1]))return respond({error:"Not found"},404);
  const status=await owner(request);if(status!==200)return respond({error:status===403?"Owner access denied":"Authentication unavailable"},status);
