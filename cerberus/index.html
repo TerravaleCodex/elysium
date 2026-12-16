@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171419"><title>Cerberus · Elysium</title><style>
-*{box-sizing:border-box}body{margin:0;background:#171419;color:#f1e7eb;font:13px ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100svh;display:grid;place-items:center}main{width:min(100%,850px);padding:24px 20px 36px;text-align:center}.top{display:flex;justify-content:space-between;border-bottom:1px solid #463a46;padding-bottom:15px;color:#ad9da9;font-size:10px;letter-spacing:.16em}.scene{width:100%;aspect-ratio:1.43;display:block;margin:18px auto 0;mask-image:linear-gradient(#000 85%,transparent);-webkit-mask-image:linear-gradient(#000 85%,transparent)}.kicker{font-size:10px;letter-spacing:.24em;color:#ad9da9;margin-top:2px}h1{font-size:clamp(32px,8vw,58px);font-weight:400;letter-spacing:-.06em;margin:8px 0 12px}p{color:#ad9da9;line-height:1.7;margin:8px 0}.action{display:block;width:min(100%,360px);margin:24px auto 12px;padding:17px;border:1px solid #7e6475;background:#302733;color:#f1e7eb;font:inherit;letter-spacing:.08em}.action:disabled{opacity:.65}.status{font-size:11px;color:#ad9da9}.status:before{content:'◇ ';color:#d4a2b8}footer{margin-top:24px;border-top:1px solid #463a46;padding-top:16px;display:flex;justify-content:space-between;font-size:10px;color:#ad9da9}a{color:inherit;text-underline-offset:4px}@media(max-width:500px){main{padding:18px 12px 24px}.scene{margin-top:22px;aspect-ratio:1.22}footer{gap:12px;flex-wrap:wrap}}
-</style></head><body><main><div class="top"><span>elysium.</span><span>ACCESS / 001</span></div><canvas class="scene" id="art" role="img" aria-label="Monochrome character art of a three-headed hellhound guarding an immense gothic portal"></canvas><div class="kicker">THE THRESHOLD / PRIVATE REALM</div><h1>cerberus.</h1><p>Only the rightful owner may pass.</p><button class="action" disabled>REQUEST PASSAGE / DISCORD ↗</button><div class="status" id="status" aria-live="polite">The gates remain sealed.</div><footer><a href="../">← Local Elysium</a><span>AUTHENTICATION / LOCKED</span></footer></main>
+*{box-sizing:border-box}body{margin:0;background:#171419;color:#f1e7eb;font:13px ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100svh;display:grid;place-items:center}main{width:min(100%,850px);padding:24px 20px 36px;text-align:center}.top{display:flex;justify-content:space-between;border-bottom:1px solid #463a46;padding-bottom:15px;color:#ad9da9;font-size:10px;letter-spacing:.16em}.scene{width:100%;aspect-ratio:1.43;display:block;margin:18px auto 0;mask-image:linear-gradient(#000 85%,transparent);-webkit-mask-image:linear-gradient(#000 85%,transparent)}.kicker{font-size:10px;letter-spacing:.24em;color:#ad9da9;margin-top:2px}h1{font-size:clamp(32px,8vw,58px);font-weight:400;letter-spacing:-.06em;margin:8px 0 12px}p{color:#ad9da9;line-height:1.7;margin:8px 0}.action{display:block;width:min(100%,360px);margin:24px auto 12px;padding:17px;border:1px solid #7e6475;background:#302733;color:#f1e7eb;font:inherit;letter-spacing:.08em}.action:disabled{opacity:.65}.status{font-size:11px;color:#ad9da9}.status:before{content:'◇ ';color:#d4a2b8}footer{margin-top:24px;border-top:1px solid #463a46;padding-top:16px;display:flex;justify-content:space-between;font-size:10px;color:#ad9da9}a{color:inherit;text-underline-offset:4px}@media(max-width:500px){main{padding:18px 12px 24px}.scene{margin-top:22px;aspect-ratio:1.43}footer{gap:12px;flex-wrap:wrap}}
+</style></head><body><main><div class="top"><span>elysium.</span><span>ACCESS / 003</span></div><canvas class="scene" id="art" role="img" aria-label="Monochrome character art of a three-headed hellhound guarding an immense gothic portal"></canvas><div class="kicker">THE THRESHOLD / PRIVATE REALM</div><h1>cerberus.</h1><p>Only the rightful owner may pass.</p><button class="action" disabled>REQUEST PASSAGE / DISCORD ↗</button><div class="status" id="status" aria-live="polite">The gates remain sealed.</div><footer><a href="../">← Local Elysium</a><span>AUTHENTICATION / LOCKED</span></footer></main>
 <script>
 const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');const W=800,H=560;
 const source=document.createElement('canvas');source.width=W;source.height=H;const c=source.getContext('2d');
@@ -19,29 +19,69 @@ for(let y=195;y<515;y+=75){path('M140 '+y+'H660',null,'#393939',5)}
 path('M155 480Q270 230 400 115Q530 230 645 480 M155 280Q270 420 400 480Q530 420 645 280',null,'#555',3);path('M400 82V510',null,'#666',4);c.restore();
 for(let x of [95,705]){for(let y=210;y<500;y+=32){path('M'+(x-25)+' '+y+'h50',null,'#505050',2)}}
 for(let i=0;i<70;i++){let x=rand(i+700)*800,y=480+rand(i+900)*66;ellipse(x,y,20+rand(i)*65,1+rand(i+10)*4,'#222')}
-const body='M225 526Q203 482 240 413Q253 375 285 349Q308 322 351 313L449 313Q492 322 515 349Q547 375 560 413Q597 482 575 526L503 530L470 456L330 456L297 530Z';
-path(body,grad(400,373,250,[[0,'#aaa'],[.35,'#656565'],[.7,'#292929'],[1,'#101010']]),'#808080',2);
-c.save();c.clip(new Path2D(body));for(let i=0;i<2300;i++){let x=210+rand(i*3+1)*380,y=305+rand(i*3+2)*240;let dx=(x-400)*.065;path('M'+x+' '+y+'q'+dx+' 8 '+(dx*1.4)+' '+(8+rand(i*3+3)*17),null,rand(i+55)>.53?'rgba(220,220,220,.19)':'rgba(0,0,0,.36)',.6+rand(i+66)*1.2)}c.restore();
-function head(x,y,scale,angle,seed){c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);
-const outline='M-112 76Q-121 25 -91 -25L-100 -123Q-64 -113 -36 -67Q0 -85 36 -67Q64 -113 100 -123L91 -25Q121 25 112 76L86 110L59 124L37 164L0 182L-37 164L-59 124L-86 110Z';
-path(outline,grad(-23,-12,190,[[0,'#c4c4c4'],[.28,'#777'],[.55,'#444'],[.85,'#202020'],[1,'#090909']]),'#a0a0a0',2);
-c.save();c.clip(new Path2D(outline));
-for(let i=0;i<2200;i++){let xx=-118+rand(seed+i*3)*236,yy=-125+rand(seed+i*3+1)*310;let a=xx*.07;let len=4+rand(seed+i*3+2)*13;path('M'+xx+' '+yy+'q'+a+' 3 '+(a*1.5)+' '+len,null,rand(seed+i+900)>.45?'rgba(240,240,240,.25)':'rgba(0,0,0,.4)',.5+rand(i+seed)*1.4)}
-c.restore();
-path('M-87 -100L-76 -38L-45 -58Z','#171717','#777',1);path('M87 -100L76 -38L45 -58Z','#171717','#777',1);
-path('M-93 4Q-62 -34 -15 3L-29 28Q-65 11 -89 23Z','#171717');path('M93 4Q62 -34 15 3L29 28Q65 11 89 23Z','#171717');
-path('M-84 5Q-57 -13 -22 9L-32 20Q-61 18 -84 5Z','#e4e4e4');path('M84 5Q57 -13 22 9L32 20Q61 18 84 5Z','#e4e4e4');
-ellipse(-51,7,3,8,'#111');ellipse(51,7,3,8,'#111');
-path('M-16 12Q-46 42 -52 84Q-40 108 0 115Q40 108 52 84Q46 42 16 12Z',grad(0,60,82,[[0,'#b2b2b2'],[.45,'#666'],[1,'#252525']]));
-path('M-35 80Q0 65 35 80L27 95L0 108L-27 95Z','#101010','#8a8a8a',1);ellipse(-13,82,8,3,'#a0a0a0');ellipse(13,82,8,3,'#a0a0a0');
-path('M-53 105Q0 128 53 105L40 143Q0 170 -40 143Z','#080808','#707070',2);
-for(let side of [-1,1]){for(let i=0;i<5;i++){let xx=side*(12+i*7);path('M'+(xx-4)+' '+(119-i*1.5)+'L'+(xx+4)+' '+(119-i*1.5)+'L'+xx+' '+(130+(i===4?10:0))+'Z','#bfbfbf')}for(let i=0;i<5;i++){let xx=side*(48+i*9);path('M'+xx+' '+(57+i*5)+'l'+(side*21)+' 8',null,'#a0a0a0',.7)}}
-path('M-17 111L0 118L17 111',null,'#aaa',1.5);c.restore()}
-head(248,254,.89,-.29,12000);head(552,254,.89,.29,21000);head(400,216,1.04,0,31000);
-path('M269 390Q400 454 531 390',null,'#a0a0a0',9);for(let i=0;i<19;i++){let x=275+i*14,y=395+Math.sin(i/18*Math.PI)*29;ellipse(x,y,3.4,3.4,'#ddd')}path('M400 428l12 18-12 18-12-18Z','#c0c0c0','#eee',1);
+// Broad mastiff anatomy, asymmetrical profiles and hand-painted light planes.
+const body='M127 516 C126 453 155 403 211 378 C243 329 292 313 351 324 C400 309 473 321 520 348 C585 356 640 397 664 456 L676 526 L590 536 L560 495 L539 543 L463 543 L447 463 L352 463 L334 543 L259 543 L240 492 L211 536 Z';
+path(body,grad(310,370,390,[[0,'#bcbcbc'],[.32,'#777'],[.65,'#3c3c3c'],[1,'#111']]),'#aaa',2);
+function plane(d,x,y,r,light='#bcbcbc',dark='#282828'){path(d,grad(x,y,r,[[0,light],[.5,'#686868'],[1,dark]]))}
+plane('M151 492Q157 421 238 386Q278 388 279 435L238 492Q216 465 201 527L154 529Z',207,412,124);
+plane('M649 501Q630 402 561 385Q515 391 515 443L559 492Q581 466 598 530L650 529Z',578,404,140,'#999');
+plane('M268 535Q249 482 281 422L318 397Q346 432 334 493L325 540Z',293,446,90);
+plane('M466 540Q447 478 464 429L499 404Q531 441 525 493L518 540Z',491,451,92,'#aaa');
+plane('M287 379Q400 414 510 379Q486 454 400 480Q328 450 287 379Z',379,388,140,'#ddd');
+for(let x of [280,300,320,478,498,518])path('M'+x+' 528q-6 8 -5 13',null,'#151515',3);
+function hatching(d,seed,x0,y0,w,h){c.save();c.clip(new Path2D(d));for(let i=0;i<1450;i++){let x=x0+rand(seed+i*3)*w,y=y0+rand(seed+i*3+1)*h;let l=3+rand(seed+i*3+2)*9;path('M'+x+' '+y+'q-2 3 -4 '+l,null,rand(seed+i+7)>.5?'rgba(245,245,245,.18)':'rgba(0,0,0,.22)',.7)}c.restore()}
+hatching(body,8600,120,330,560,210);
+// Side heads turn outwards, with long hanging ears and broad short muzzles.
+function sideHead(x,y,flip,scale,seed){c.save();c.translate(x,y);c.scale(scale*flip,scale);
+const neck='M-5 23 C60 11 106 50 119 112 L138 207 L12 229 Q-22 176 -43 121Z';
+path(neck,grad(32,69,170,[[0,'#bdbdbd'],[.4,'#777'],[1,'#292929']]),'#777',2);
+const skull='M-119 -20 Q-112 -63 -69 -80 Q-27 -97 18 -72 Q52 -89 74 -55 L86 5 Q77 41 43 60 L31 104 Q-14 116 -49 80 L-75 54 Q-124 59 -143 26 Q-151 4 -119 -20Z';
+path(skull,grad(-66,-49,172,[[0,'#e2e2e2'],[.35,'#a4a4a4'],[.68,'#535353'],[1,'#222']]),'#a9a9a9',2);
+plane('M11 -68Q58 -105 83 -56Q101 -8 66 58L45 50Q32 1 11 -68Z',48,-44,108,'#bdbdbd','#1a1a1a');
+path('M30 -58Q63 -65 70 -39Q78 -11 59 22',null,'#252525',8);
+plane('M-118 -12Q-89 -40 -59 -32Q-40 -15 -35 19L-51 47Q-95 67 -126 38Z',-107,-6,90,'#ddd');
+path('M-139 -3Q-121 -20 -105 -7L-105 14Q-126 25 -143 13Z','#101010','#aaa',1.5);
+ellipse(-130,-4,7,3,'#bcbcbc');
+path('M-84 -39Q-53 -59 -26 -36L-41 -17Q-61 -28 -82 -22Z','#252525');
+path('M-78 -34Q-61 -42 -44 -30L-57 -24Z','#f2e7e7');
+ellipse(-59,-33,3,5,'#151515');
+path('M-119 32Q-76 54 -33 30Q-25 50 -45 69Q-90 81 -122 50Z','#121212','#777',2);
+path('M-103 41l8 17 7-12M-53 42l-8 17-5-12', '#ddd');
+path('M-100 -21Q-91 -32 -80 -33M-79 5Q-70 0 -62 4M-80 15l12 2M-79 24l8 2',null,'#515151',2);
+hatching(skull,seed,-150,-93,250,205);
+path('M-10 106Q52 138 102 102',null,'#161616',18);path('M-10 100Q52 132 102 96',null,'#aaa',4);
+for(let i=0;i<5;i++){let xx=8+i*20,yy=109+Math.sin(i/4*Math.PI)*17;path('M'+xx+' '+yy+'l4 13 8-15Z','#ccc')}
+c.restore()}
+sideHead(227,247,1,1.02,11000);sideHead(575,267,-1,.96,21000);
+// The central face is front-facing, broad-jowled, with a distinct scar and heavy brow.
+const neck='M313 269Q400 241 487 269L524 393Q486 445 400 455Q314 445 276 393Z';
+path(neck,grad(355,300,210,[[0,'#ccc'],[.45,'#777'],[1,'#242424']]),'#999',2);
+const skull='M298 137Q319 96 365 93Q402 78 436 94Q482 98 502 139L527 185Q529 234 505 269L485 303Q452 337 400 341Q348 337 315 303L295 269Q270 232 273 185Z';
+path(skull,grad(353,125,230,[[0,'#eeeeee'],[.28,'#bcbcbc'],[.55,'#777'],[1,'#353535']]),'#ccc',2);
+for(let side of [-1,1]){c.save();c.translate(400,0);c.scale(side,1);
+plane('M-84 117Q-131 95 -145 144Q-155 185 -129 250L-105 259Q-78 213 -84 117Z',-124,141,135,'#aaa','#222');
+path('M-113 130Q-139 161 -125 213',null,'#333',9);
+plane('M-99 184Q-76 159 -30 184L-27 214Q-63 200 -94 221Z',-75,180,70,'#aaa');
+path('M-91 192Q-61 174 -29 195L-36 211Q-65 197 -90 206Z','#1a1a1a');
+path('M-81 194Q-62 187 -42 197L-52 203Q-68 199 -81 194Z','#fff1f1');
+ellipse(-61,196,3.5,6,'#171717');
+plane('M-23 205Q-60 209 -81 247Q-93 282 -63 301Q-30 313 0 290L0 230Z',-47,245,95,'#e1e1e1');
+path('M-84 268Q-61 279 -44 272M-71 252l10 3M-70 262l10 2M-56 246l9 3',null,'#555',2);
+c.restore()}
+path('M363 220Q400 204 437 220L439 246Q423 266 400 273Q377 266 361 246Z','#131313','#bbb',2);
+ellipse(382,227,10,4,'#bcbcbc');ellipse(418,227,10,4,'#bcbcbc');
+path('M400 271v20M338 286Q366 305 400 292Q434 305 462 286Q453 322 400 329Q347 322 338 286Z','#161616','#888',2);
+path('M351 295l12 18 7-14M449 295l-12 18-7-14','#dedede');
+path('M382 145l-13 18 8 9-16 21',null,'#444',3);
+hatching(skull,31000,270,90,260,260);
+path('M300 347Q400 404 500 347',null,'#191919',29);
+path('M300 337Q400 392 500 337M300 357Q400 412 500 357',null,'#c7c7c7',3);
+for(let i=0;i<9;i++){let x=307+i*23,y=350+Math.sin(i/8*Math.PI)*24;path('M'+(x-6)+' '+y+'l6 20 8-17Z','#d8d8d8','#888',1)}
+path('M400 390l18 20-18 25-18-25Z','#c9c9c9','#eee',2);path('M400 398l9 12-9 13-9-13Z','#222');
+
 }
 scene();const pixels=c.getImageData(0,0,W,H).data;const glyphs=' .,:;irsX253hMHGS#9B&@';
-function draw(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const cw=rect.width,ch=rect.height;const cols=cw<500?132:192,cell=cw/cols,line=cell*1.65,rows=Math.floor(ch/line);ctx.font=(cell*1.5)+'px monospace';ctx.textBaseline='top';ctx.textAlign='center';for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){let sx=Math.floor((x+.5)/cols*W),sy=Math.floor((y+.5)/rows*H),v=pixels[(sy*W+sx)*4]/255;if(v<.035)continue;let n=rand(x+y*cols),idx=Math.min(glyphs.length-1,Math.floor(Math.pow(v,.75)*(glyphs.length-1)+(n-.5)*2));if(idx<1)continue;let a=Math.min(1,Math.pow(v,.65)*1.2);ctx.fillStyle='rgba(241,231,235,'+a.toFixed(3)+')';ctx.fillText(glyphs[idx],(x+.5)*cell,y*line)}}}
+function draw(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const cw=rect.width,ch=rect.height;const cols=cw<500?112:190,cell=cw/cols,line=cell*1.48,rows=Math.floor(ch/line);ctx.font=(cell*1.62)+'px monospace';ctx.textBaseline='top';ctx.textAlign='center';for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){let sx=Math.floor((x+.5)/cols*W),sy=Math.floor((y+.5)/rows*H),v=pixels[(sy*W+sx)*4]/255;if(v<.035)continue;let n=rand(x+y*cols),idx=Math.min(glyphs.length-1,Math.floor(Math.pow(v,.64)*(glyphs.length-1)+(n-.5)*2));if(idx<1)continue;let a=Math.min(1,Math.pow(v,.55)*1.55);ctx.fillStyle='rgba(241,231,235,'+a.toFixed(3)+')';ctx.fillText(glyphs[idx],(x+.5)*cell,y*line)}}}
 draw();new ResizeObserver(draw).observe(canvas);
 fetch("https://elysium-api.hu-cz-yeovil.workers.dev/health",{cache:"no-store"}).then(r=>r.json()).then(x=>{if(x.service==="elysium-api"&&x.storage==="connected")document.getElementById("status").textContent="Vault connected / passage not yet authorised."}).catch(()=>{document.getElementById("status").textContent="Guardian offline / gates sealed."});
 </script></body></html>
