@@ -100,15 +100,19 @@ async function boot(){
  const params=new URLSearchParams(location.search);if(params.has("error")){step("stepAuth","fail","Discord session");state("fail","SIGN-IN FAILED · CALLBACK","Discord or Neon rejected the authorisation callback. Try again.",true);loginButton();return}
  if(!session.data?.user){step("stepAuth","idle","Discord session");state("idle","SIGN-IN REQUIRED","No active Discord session. Request passage to continue.");loginButton();return}
  step("stepAuth","pass","Discord session");stage="TOKEN";step("stepOwner","working","Owner check");state("working","VERIFYING OWNER","Checking your authenticated identity.");
- if(typeof auth.getJWTToken!=="function")throw Error("Token method unavailable");const token=await auth.getJWTToken();if(typeof token!=="string"||!token)throw Error("No authentication token");
+ const isJWT=t=>typeof t==="string"&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(t);
+ let token=[session.data?.session?.access_token,session.data?.session?.token].find(isJWT);
+ if(!token&&typeof auth.getJWTToken==="function"){try{const t=await auth.getJWTToken();if(isJWT(t))token=t}catch{}}
+ if(!token){stage="TOKEN-ENDPOINT";const response=await fetch(AUTH+"/token",{credentials:"include",cache:"no-store",headers:{Accept:"application/json"}});if(!response.ok){step("stepOwner","idle","Owner check");failure("TOKEN-"+response.status,"Neon could not issue an authentication token (HTTP "+response.status+").");return}const body=await response.json();token=[body?.token,body?.data?.token].find(isJWT)}
+ if(!token){step("stepOwner","idle","Owner check");failure("TOKEN-FORMAT","Neon returned no usable signed token.");return}
  stage="OWNER";const res=await fetch(API+"/session",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
  if(res.status===403){step("stepOwner","fail","Owner check");state("fail","PASSAGE DENIED","Discord sign-in succeeded, but this account is not the registered owner.");try{await auth.signOut()}catch{}loginButton();return}
  if(!res.ok){step("stepOwner","fail","Owner check");failure("OWNER-"+res.status,res.status===401?"The server rejected the session token.":"The owner verification service is unavailable.");return}
  const result=await res.json();if(result.authorized!==true){step("stepOwner","fail","Owner check");state("fail","PASSAGE DENIED","The server did not grant owner access.",true);return}
  step("stepOwner","pass","Owner check");state("pass","✓ PASSAGE GRANTED","Discord identity verified. Cerberus recognises the rightful owner.");button.textContent="Enter Elysium →";button.disabled=false;button.onclick=()=>location.assign("../");
  }catch(e){
- const descriptions={VAULT:"Could not reach the Cloudflare vault.",SDK:"The Neon authentication client could not load or initialise.",SESSION:"Neon could not check the Discord session.",TOKEN:"The authenticated session could not provide a usable token.",OWNER:"The owner verification request could not complete."};
- step(stage==="VAULT"?"stepVault":stage==="SDK"||stage==="SESSION"?"stepAuth":"stepOwner","fail",stage==="VAULT"?"Vault":stage==="SDK"||stage==="SESSION"?"Discord session":"Owner check");if(stage==="VAULT")el("connection").textContent="Vault / offline";failure(stage,descriptions[stage]||"An unexpected error occurred.");
+ const descriptions={VAULT:"Could not reach the Cloudflare vault.",SDK:"The Neon authentication client could not load or initialise.",SESSION:"Neon could not check the Discord session.",TOKEN:"The authenticated session could not provide a usable token.","TOKEN-ENDPOINT":"The Neon token endpoint could not be reached.",OWNER:"The owner verification request could not complete."};
+ step(stage==="VAULT"?"stepVault":stage==="SDK"||stage==="SESSION"?"stepAuth":"stepOwner",stage.startsWith("TOKEN")?"idle":"fail",stage==="VAULT"?"Vault":stage==="SDK"||stage==="SESSION"?"Discord session":"Owner check");if(stage==="VAULT")el("connection").textContent="Vault / offline";failure(stage,descriptions[stage]||"An unexpected error occurred.");
  }finally{busy=false}
 }
 el("retry").onclick=boot;boot();
