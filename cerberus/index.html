@@ -74,4 +74,35 @@
     ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;::::::::::::::::::::::::::::i;::::irrrrrrrrrrrrrsxxsrixx++siirrrrrrrrrrrrrrrrrsx+++xr;:;rrr=aaaaa=i,,,,,,,,,,,,,,    
                                                        ::::::::::::::::;irrrr;:::::irr::::irrrrrrrrrrrrrrsxhhkkh+rrrrrrrrrrrrrrrrrrrrrrirrsx+rrr;;rrxaaaaas:                  
                                                       ;::::::::::::::;rrrri;:::::;irr;:::irrrrriirrrrrrrsaokkMMMMxrrrrrrrrrrrrrrrrrrrrrr:;rrrrrr:::iro=oa=i                   
-                                                     ;:::::::::::::;iii;::::::::::rrr:::;rrrri;;;;rrrrrrsx;===:iosrrrrrrrrrrrrrrrrrrrrri;irrrrrrrrrrrxroor                    </pre></details></main><script>const status=document.getElementById("status"),connection=document.getElementById("connection");fetch("https://elysium-api.hu-cz-yeovil.workers.dev/health",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("Unavailable");return r.json()}).then(x=>{if(x.service!=="elysium-api"||x.storage!=="connected")throw Error("Unavailable");connection.textContent="Vault / connected";status.textContent="The guardian awaits authentication."}).catch(()=>{connection.textContent="Vault / offline";status.textContent="The gates remain sealed."});</script></body></html>
+                                                     ;:::::::::::::;iii;::::::::::rrr:::;rrrri;;;;rrrrrrsx;===:iosrrrrrrrrrrrrrrrrrrrrri;irrrrrrrrrrrxroor                    </pre></details></main><script type="module">
+const status=document.getElementById("status"),connection=document.getElementById("connection"),button=document.querySelector(".button");
+const API="https://elysium-api.hu-cz-yeovil.workers.dev",AUTH="https://ep-nameless-dew-bg4f856m.neonauth.c-9.eu-central-1.aws.neon.tech/elysium/auth",CALLBACK="https://terravalecodex.github.io/elysium/cerberus/";
+let auth,busy=false;
+function message(t){status.textContent=t}
+async function verify(){
+ const session=await auth.getSession();
+ if(session.error)throw Error("Session could not be checked");
+ if(!session.data?.user)return false;
+ const token=await auth.getJWTToken();
+ if(!token)throw Error("No authentication token");
+ const res=await fetch(API+"/session",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+ if(res.status===403){await auth.signOut();message("Passage denied. This is not the owner account.");return false}
+ if(!res.ok)throw Error("Owner verification unavailable");
+ const result=await res.json();if(result.authorized!==true)throw Error("Passage denied");
+ message("Identity recognised. Passage granted.");
+ button.textContent="Enter Elysium →";button.disabled=false;button.onclick=()=>location.assign("../");return true;
+}
+async function boot(){
+ try{
+ const health=await fetch(API+"/health",{cache:"no-store"});const h=await health.json();
+ if(!health.ok||h.storage!=="connected")throw Error("Vault offline");
+ connection.textContent="Vault / connected";
+ const {createAuthClient}=await import("https://esm.sh/@neondatabase/auth@0.7.0-beta?bundle");
+ auth=createAuthClient(AUTH);
+ if(await verify())return;
+ button.disabled=false;
+ button.onclick=async()=>{if(busy)return;busy=true;button.disabled=true;message("Cerberus awaits your identity…");try{const result=await auth.signIn.social({provider:"discord",callbackURL:CALLBACK});if(result.error)throw Error(result.error.message||"Discord sign-in failed");if(result.data?.url){const u=new URL(result.data.url);if(u.protocol!=="https:"||u.hostname!=="discord.com")throw Error("Unexpected authorisation destination");location.assign(u.href)}}catch(e){message("Passage failed. Please try again.");button.disabled=false;busy=false}};
+ }catch(e){message("The gates remain sealed. Authentication unavailable.");connection.textContent="Vault / check connection";}
+}
+boot();
+</script></body></html>
