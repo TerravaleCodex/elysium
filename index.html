@@ -447,7 +447,7 @@ async function cloudToken15(){
  let token=[session.data?.session?.access_token,session.data?.session?.token].find(isJWT);
  if(!token&&typeof cloudAuth15.getJWTToken==="function"){try{const t=await cloudAuth15.getJWTToken();if(isJWT(t))token=t}catch{}}
  if(!token){const res=await fetch(AUTH15+"/token",{credentials:"include",cache:"no-store",headers:{Accept:"application/json"}});if(res.ok){const body=await res.json();token=[body?.token,body?.data?.token].find(isJWT)}}
- if(!token)throw Error("Could not retrieve an owner token. Reauthenticate through Cerberus.");return token;
+ if(!token)throw Error("CERBERUS_REQUIRED");return token;
 }
 async function backupCloud15(button){
  if(cloudBusy15)return;cloudBusy15=true;button.disabled=true;
@@ -519,7 +519,7 @@ async function restoreCloud16(button){
  update("Saving local copy…");await writeVault(next);db=next;localStorage.setItem("elysium.cloudRevision",String(remote.revision));
  const pref=workspace.preferences?.["elysium.bioLimit"];if(pref==="190"||pref==="300"){localStorage.setItem("elysium.bioLimit",pref);bioLimit=Number(pref)}
  render();alert("Cloud revision "+remote.revision+" loaded successfully.");
- }catch(e){alert("Cloud restore failed: "+e.message);const el=document.getElementById("cloudBackupStatus");if(el)el.textContent="Cloud restore failed: "+e.message}
+ }catch(e){if(e.message==="CERBERUS_REQUIRED"){show('<h2>Cerberus · reconnect</h2><p>Reconnect before loading your cloud workspace. Your local data remains intact.</p><div class="toolbar"><a class="btn primary" href="cerberus/?return=cloud">Connect to Cerberus →</a><button class="btn" data-act="close">Cancel</button></div>');return}alert("Cloud restore failed: "+e.message);const el=document.getElementById("cloudBackupStatus");if(el)el.textContent="Cloud restore failed: "+e.message}
  finally{cloudBusy15=false;button.disabled=false;button.textContent="Load from cloud"}
 }
 window.addEventListener("click",e=>{const b=e.target.closest("button[data-cloud-restore]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();restoreCloud16(b)},true);
@@ -643,11 +643,17 @@ window.addEventListener('online',sysRefresh);window.addEventListener('offline',s
 const sysBackup=backupCloud15,sysRestore=restoreCloud16;
 backupCloud15=async function(b){const before=localStorage.getItem('elysium.cloudRevision');const changes=sysRead();await sysBackup(b);const after=localStorage.getItem('elysium.cloudRevision');if(after&&after!==before){const dirty=(sysRead().change||0)!==(changes.change||0);sysSet({last:Date.now(),dirty});sysState=dirty?'Cloud saved — newer local changes pending':'Cloud save confirmed'}sysRefresh()};
 restoreCloud16=async function(b){const before=localStorage.getItem('elysium.cloudRevision');await sysRestore(b);const after=localStorage.getItem('elysium.cloudRevision');if(after&&after!==before){sysSet({last:Date.now(),dirty:false});sysState='Cloud revision loaded'}sysRefresh()};
+// Restore the cloud panel after Cerberus authentication; never auto-overwrite local data.
+if(new URLSearchParams(location.search).get('resume')==='cloud'){
+ history.replaceState(null,'',location.pathname+location.hash);
+ const resumeCloud=setInterval(()=>{if(vaultReady){clearInterval(resumeCloud);sysPanel('sync');void sysRefreshRemote()}},250);
+ setTimeout(()=>clearInterval(resumeCloud),15000);
+}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline installation unavailable',err));
 const sysLaunch=launchProject;launchProject=function(n){if(hostedApps[n]&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){const u=new URL(hostedApps[n],location.href);if(u.origin===location.origin&&u.pathname.startsWith(new URL('./',location.href).pathname)){location.href=u.href;return}}sysLaunch(n)};
 
 // New application previews; no private records are persisted.
-apps.push(['Hypnos','Sleep & dreams · preview','<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>'],['Eir','Personal health archive · preview','<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="10"/>']);
+apps.push(['Hypnos','Sleep & dreams','<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>'],['Eir','Personal health archive','<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="10"/>']);
 Object.assign(hostedApps,{Hypnos:'apps/hypnos/index.html',Eir:'apps/eir/index.html'});
 // Entering the dressing room from saved looks starts a clean outfit;
 // opening an existing look uses the original edit handler.
