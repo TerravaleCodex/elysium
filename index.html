@@ -596,10 +596,11 @@ async function sysRefreshRemote(){
  const now=new Date(),until=new Date(now);until.setDate(now.getDate()+7);
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const first=iso(now),last=iso(until),months=[...new Set([-1,0,1].map(n=>iso(new Date(now.getFullYear(),now.getMonth()+n,1)).slice(0,7)))];
- const results=await Promise.allSettled([rpc('chronos_finance_feed'),rpc('realm_read',{target:'chronos'})]);
+ const results=await Promise.allSettled([rpc('chronos_finance_feed'),rpc('realm_read',{target:'chronos'}),rpc('avalon_read')]);
  const rows=[];
  if(results[0].status==='fulfilled'&&Array.isArray(results[0].value)){for(const x of months.flatMap(m=>plannedFor({schedules:results[0].value},m))){if(x.date&&x.date>=first&&x.date<=last)rows.push({key:'mammon:'+x.series+':'+x.date,app:'Mammon',title:x.name,date:x.date,target:'Mammon'})}}
  if(results[1].status==='fulfilled'){const events=results[1].value.payload?.events||[];for(let d=new Date(now);iso(d)<=last;d.setDate(d.getDate()+1)){const date=iso(d);for(const e of events){if(!e.date||date<e.date||e.until&&date>e.until||e.exceptions?.includes(date))continue;const base=new Date(e.date+'T12:00:00');if(!(date===e.date||e.repeat==='daily'||e.repeat==='weekly'&&d.getDay()===base.getDay()||e.repeat==='monthly'&&d.getDate()===base.getDate()))continue;if(e.done?.includes?.(date))continue;rows.push({key:'chronos:'+e.id+':'+date,app:'Chronos',title:e.title,date:date+' '+(e.allDay?'All day':e.start||''),target:'Chronos'})}}}
+ if(results[2].status==='fulfilled'){const {avalonEvents}=await import('./apps/avalon/release-feed.js');for(const x of avalonEvents(results[2].value.payload,first,last))rows.push({key:x.id,app:'Avalon',title:x.title+' · Expected release',date:x.date,target:'Avalon'})}
  sysRemoteRows=rows;sysRemoteError=results.some(x=>x.status==='rejected')?'Some private feeds unavailable':'Private feeds refreshed';
  }catch(e){sysRemoteRows=[];sysRemoteError='Private feeds unavailable; sign in through Cerberus'}finally{sysRemoteBusy=false;sysRefresh()}
 }
