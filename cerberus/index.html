@@ -78,6 +78,8 @@
 const el=id=>document.getElementById(id),button=document.querySelector(".button"),initialButton=button.innerHTML;
 const API="https://elysium-api.hu-cz-yeovil.workers.dev",AUTH="https://ep-nameless-dew-bg4f856m.neonauth.c-9.eu-central-1.aws.neon.tech/elysium/auth",CALLBACK="https://terravalecodex.github.io/elysium/cerberus/";
 let auth,busy=false,stage="VAULT";
+const cloudReturn=new URLSearchParams(location.search).get('return')==='cloud';if(cloudReturn)try{sessionStorage.setItem('elysium.cerberus.return','cloud')}catch{};function returnToElysium(){let cloud=cloudReturn;try{cloud=cloud||sessionStorage.getItem('elysium.cerberus.return')==='cloud';sessionStorage.removeItem('elysium.cerberus.return')}catch{}location.assign(cloud?'../?resume=cloud':'../')}
+
 function state(kind,title,detail,retry=false){el("result").dataset.state=kind;el("resultTitle").textContent=title;el("status").textContent=detail;el("retry").classList.toggle("visible",retry)}
 function step(id,kind,label){const node=el(id);node.dataset.state=kind;node.textContent=({pass:"✓",fail:"×",working:"…",idle:"○"}[kind])+" "+label}
 function failure(code,detail){button.disabled=true;state("error","CONNECTION FAILED · "+code,detail,true)}
@@ -96,7 +98,7 @@ async function boot(){
  stage="SDK";step("stepAuth","working","Discord session");state("working","INITIALISING AUTHENTICATION","Loading the Neon authentication client.");
  const mod=await import("https://esm.sh/@neondatabase/auth@0.7.0-beta?bundle");if(typeof mod.createAuthClient!=="function")throw Error("SDK export unavailable");auth=mod.createAuthClient(AUTH);
  stage="SESSION";state("working","CHECKING DISCORD SESSION","Looking for an authenticated session.");
- const session=await auth.getSession();if(session.error)throw Error("Session lookup failed");
+ let session=await auth.getSession();if(!session.data?.user)session=await auth.getSession({query:{disableCookieCache:true}});if(session.error)throw Error("Session lookup failed");
  const params=new URLSearchParams(location.search);if(params.has("error")){step("stepAuth","fail","Discord session");state("fail","SIGN-IN FAILED · CALLBACK","Discord or Neon rejected the authorisation callback. Try again.",true);loginButton();return}
  if(!session.data?.user){step("stepAuth","idle","Discord session");state("idle","SIGN-IN REQUIRED","No active Discord session. Request passage to continue.");loginButton();return}
  step("stepAuth","pass","Discord session");stage="TOKEN";step("stepOwner","working","Owner check");state("working","VERIFYING OWNER","Checking your authenticated identity.");
@@ -109,7 +111,7 @@ async function boot(){
  if(res.status===403){step("stepOwner","fail","Owner check");state("fail","PASSAGE DENIED","Discord sign-in succeeded, but this account is not the registered owner.");try{await auth.signOut()}catch{}loginButton();return}
  if(!res.ok){step("stepOwner","fail","Owner check");failure("OWNER-"+res.status,res.status===401?"The server rejected the session token.":"The owner verification service is unavailable.");return}
  const result=await res.json();if(result.authorized!==true){step("stepOwner","fail","Owner check");state("fail","PASSAGE DENIED","The server did not grant owner access.",true);return}
- step("stepOwner","pass","Owner check");state("pass","✓ PASSAGE GRANTED","Discord identity verified. Cerberus recognises the rightful owner.");button.textContent="Enter Elysium →";button.disabled=false;button.onclick=()=>location.assign("../");
+ step("stepOwner","pass","Owner check");state("pass","✓ PASSAGE GRANTED","Discord identity verified. Cerberus recognises the rightful owner.");button.textContent="Enter Elysium →";button.disabled=false;button.onclick=returnToElysium;
  }catch(e){
  const descriptions={VAULT:"Could not reach the Cloudflare vault.",SDK:"The Neon authentication client could not load or initialise.",SESSION:"Neon could not check the Discord session.",TOKEN:"The authenticated session could not provide a usable token.","TOKEN-ENDPOINT":"The Neon token endpoint could not be reached.",OWNER:"The owner verification request could not complete."};
  step(stage==="VAULT"?"stepVault":stage==="SDK"||stage==="SESSION"?"stepAuth":"stepOwner",stage.startsWith("TOKEN")?"idle":"fail",stage==="VAULT"?"Vault":stage==="SDK"||stage==="SESSION"?"Discord session":"Owner check");if(stage==="VAULT")el("connection").textContent="Vault / offline";failure(stage,descriptions[stage]||"An unexpected error occurred.");
