@@ -585,15 +585,35 @@ render=function(){
 };
 
 
+
+let sysRemoteRows=[],sysRemoteError='Not checked',sysRemoteBusy=false;
+async function sysRefreshRemote(){
+ if(sysRemoteBusy||!navigator.onLine)return;sysRemoteBusy=true;
+ try{
+ const {rpc}=await import('./apps/avalon/account.js');
+ const {plannedFor}=await import('./apps/mammon/schedules.js?v=3');
+ const {loadHolidays}=await import('./apps/uk-holidays.js?v=1');await loadHolidays().catch(()=>{});
+ const now=new Date(),until=new Date(now);until.setDate(now.getDate()+7);
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const first=iso(now),last=iso(until),months=[...new Set([-1,0,1].map(n=>iso(new Date(now.getFullYear(),now.getMonth()+n,1)).slice(0,7)))];
+ const results=await Promise.allSettled([rpc('chronos_finance_feed'),rpc('realm_read',{target:'chronos'})]);
+ const rows=[];
+ if(results[0].status==='fulfilled'&&Array.isArray(results[0].value)){for(const x of months.flatMap(m=>plannedFor({schedules:results[0].value},m))){if(x.date&&x.date>=first&&x.date<=last)rows.push({key:'mammon:'+x.series+':'+x.date,app:'Mammon',title:x.name,date:x.date,target:'Mammon'})}}
+ if(results[1].status==='fulfilled'){const events=results[1].value.payload?.events||[];for(let d=new Date(now);iso(d)<=last;d.setDate(d.getDate()+1)){const date=iso(d);for(const e of events){if(!e.date||date<e.date||e.until&&date>e.until||e.exceptions?.includes(date))continue;const base=new Date(e.date+'T12:00:00');if(!(date===e.date||e.repeat==='daily'||e.repeat==='weekly'&&d.getDay()===base.getDay()||e.repeat==='monthly'&&d.getDate()===base.getDate()))continue;if(e.done?.includes?.(date))continue;rows.push({key:'chronos:'+e.id+':'+date,app:'Chronos',title:e.title,date:date+' '+(e.allDay?'All day':e.start||''),target:'Chronos'})}}}
+ sysRemoteRows=rows;sysRemoteError=results.some(x=>x.status==='rejected')?'Some private feeds unavailable':'Private feeds refreshed';
+ }catch(e){sysRemoteRows=[];sysRemoteError='Private feeds unavailable; sign in through Cerberus'}finally{sysRemoteBusy=false;sysRefresh()}
+}
+window.addEventListener('focus',()=>void sysRefreshRemote());
+
 /* System centre: derived notices and conservative workspace sync state. */
 const sysKey='elysium.system.v1';
 function sysRead(){try{return JSON.parse(localStorage.getItem(sysKey)||'{}')}catch{return {}}}
 function sysSet(p){try{localStorage.setItem(sysKey,JSON.stringify({...sysRead(),...p}))}catch{}}
 let sysState='Checking local storage';
 const sysSave=save;
-save=function(){const ok=sysSave();if(ok){sysSet({dirty:true});sysState='Saving locally';sysRefresh();writeQueue.then(()=>{sysState='Local changes pending cloud save';sysRefresh()},()=>{sysState='Local storage error';sysRefresh()})}return ok};
+save=function(){const ok=sysSave();if(ok){sysSet({dirty:true,change:(sysRead().change||0)+1});sysState='Saving locally';sysRefresh();writeQueue.then(()=>{sysState='Local changes pending cloud save';sysRefresh()},()=>{sysState='Local storage error';sysRefresh()})}return ok};
 function sysNotices(){
- const until=new Date();until.setDate(until.getDate()+7);const end=until.toLocaleDateString('en-CA');const rows=[];
+ const until=new Date();until.setDate(until.getDate()+7);const end=until.toLocaleDateString('en-CA');const rows=[...sysRemoteRows];
  for(const n of db.notices||[])rows.push({key:'notice:'+n.id,app:'Chronos',title:n.title,date:new Date(n.at).toLocaleString('en-GB'),target:'Inbox'});
  for(const r of db.reminders||[])if(!r.done&&r.date&&new Date(r.date+'T00:00:00')<=until&&!r.inAppNotified)rows.push({key:'reminder:'+r.id,app:'Chronos',title:r.title,date:r.date+' '+(r.time||''),target:'Inbox'});
  for(const p of db.streamPlans||[])if(!p.done&&p.date&&new Date(p.date+'T00:00:00')<=until)rows.push({key:'zion:'+p.id,app:'Zion',title:p.title,date:p.date+' '+(p.time||''),target:'Zion'});
@@ -601,16 +621,16 @@ function sysNotices(){
 }
 function sysRefresh(){const b=document.querySelector('[data-system-sync]');if(b){const m=sysRead();b.textContent=!navigator.onLine?'Cloud · Offline':cloudBusy15?'Cloud · Working':m.dirty?'Cloud · Pending':'Cloud';b.title=sysState}const n=document.querySelector('[data-system-notices]');if(n&&vaultReady)n.textContent='Alerts'+(sysNotices().length?' · '+sysNotices().length:'')}
 function sysPanel(kind){
- if(kind==='notices'){const rows=sysNotices();show('<h2>Notification centre</h2><p class="muted">Upcoming and overdue workspace reminders and creator plans · next 7 days</p>'+rows.map(x=>'<div class="lineitem"><div class="grow"><span class="small">'+esc(x.app)+'</span><strong style="display:block">'+esc(x.title)+'</strong><p>'+esc(x.date)+'</p></div><button class="btn" data-system-target="'+esc(x.target)+'">Open</button><button class="btn" data-system-dismiss="'+esc(x.key)+'">Dismiss</button></div>').join('')+(rows.length?'':'<p>No alerts.</p>')+'<button class="btn" data-act="close">Close</button>');return}
+ if(kind==='notices'){const rows=sysNotices();show('<h2>Notification centre</h2><p class="muted">Upcoming workspace reminders, creator plans and connected calendar feeds · next 7 days</p><p class="muted">'+esc(sysRemoteError)+'</p>'+rows.map(x=>'<div class="lineitem"><div class="grow"><span class="small">'+esc(x.app)+'</span><strong style="display:block">'+esc(x.title)+'</strong><p>'+esc(x.date)+'</p></div><button class="btn" data-system-target="'+esc(x.target)+'">Open</button><button class="btn" data-system-dismiss="'+esc(x.key)+'">Dismiss</button></div>').join('')+(rows.length?'':'<p>No alerts.</p>')+'<button class="btn" data-act="close">Close</button>');return}
  const m=sysRead(),rev=localStorage.getItem('elysium.cloudRevision');
  show('<h2>Cloud &amp; local storage</h2><p>'+esc(!navigator.onLine?'Offline — local storage only':sysState)+'</p><p>Workspace revision: '+esc(rev||'Not recorded')+'</p><p>Last confirmed cloud operation: '+esc(m.last?new Date(m.last).toLocaleString('en-GB'):'Unknown')+'</p><p class="muted">Applies to the shared Elysium workspace. Hosted applications have separate synchronisation. Loading cloud data replaces the local workspace; export first if needed.</p><div class="toolbar"><button class="btn primary" data-cloud-backup>Save to cloud</button><button class="btn" data-cloud-restore>Load from cloud</button></div><p id="cloudBackupStatus" aria-live="polite"></p>');
 }
 const sysRender=render;
 render=function(){sysRender();const nav=document.querySelector('#shell .top .nav');if(nav){nav.insertAdjacentHTML('beforeend','<button type="button" data-system-notices>Alerts</button><button type="button" data-system-sync>Cloud</button>')}sysRefresh()};
-window.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-system-notices'))sysPanel('notices');else if(b.hasAttribute('data-system-sync'))sysPanel('sync');else if(b.dataset.systemDismiss){db.systemDismissed=[...new Set([...(db.systemDismissed||[]),b.dataset.systemDismiss])];save();sysPanel('notices')}else if(b.dataset.systemTarget){close();if(b.dataset.systemTarget==='Inbox')inboxTab='Reminders';go(b.dataset.systemTarget)}},true);
+window.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-system-notices')){sysPanel('notices');void sysRefreshRemote().then(()=>{if(document.querySelector('#modal[open] [data-system-dismiss]')||document.querySelector('#modal[open] h2')?.textContent==='Notification centre')sysPanel('notices')})}else if(b.hasAttribute('data-system-sync'))sysPanel('sync');else if(b.dataset.systemDismiss){db.systemDismissed=[...new Set([...(db.systemDismissed||[]),b.dataset.systemDismiss])];save();sysPanel('notices')}else if(b.dataset.systemTarget){close();if(b.dataset.systemTarget==='Inbox')inboxTab='Reminders';if(hostedApps[b.dataset.systemTarget])launchProject(b.dataset.systemTarget);else go(b.dataset.systemTarget)}},true);
 window.addEventListener('online',sysRefresh);window.addEventListener('offline',sysRefresh);
 const sysBackup=backupCloud15,sysRestore=restoreCloud16;
-backupCloud15=async function(b){const before=localStorage.getItem('elysium.cloudRevision');const changes=sysRead();await sysBackup(b);const after=localStorage.getItem('elysium.cloudRevision');if(after&&after!==before){sysSet({last:Date.now(),dirty:true});sysState='Cloud saved — local changes may remain; verify before replacing data'}sysRefresh()};
+backupCloud15=async function(b){const before=localStorage.getItem('elysium.cloudRevision');const changes=sysRead();await sysBackup(b);const after=localStorage.getItem('elysium.cloudRevision');if(after&&after!==before){const dirty=(sysRead().change||0)!==(changes.change||0);sysSet({last:Date.now(),dirty});sysState=dirty?'Cloud saved — newer local changes pending':'Cloud save confirmed'}sysRefresh()};
 restoreCloud16=async function(b){const before=localStorage.getItem('elysium.cloudRevision');await sysRestore(b);const after=localStorage.getItem('elysium.cloudRevision');if(after&&after!==before){sysSet({last:Date.now(),dirty:false});sysState='Cloud revision loaded'}sysRefresh()};
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline installation unavailable',err));
 const sysLaunch=launchProject;launchProject=function(n){if(hostedApps[n]&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){const u=new URL(hostedApps[n],location.href);if(u.origin===location.origin&&u.pathname.startsWith(new URL('./',location.href).pathname)){location.href=u.href;return}}sysLaunch(n)};
