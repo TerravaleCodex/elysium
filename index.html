@@ -35,6 +35,95 @@ body:has(.journal-layout) .a{max-width:none;width:min(1700px,100%);padding-inlin
 /* Eden V10 — private visual library */
 .eden10{--eden-bg:#101412;--eden-panel:#1b211e;--eden-ink:#e4ebe5;--eden-line:#303a33;color:var(--eden-ink);background:var(--eden-bg);padding:20px;border-radius:14px}
 .eden10-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.eden10-head h1{font:600 clamp(36px,6vw,64px)/1 system-ui;margin:10px 0;letter-spacing:-.07em}.eden10-nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.eden10 button.btn,.eden10-nav button{border:1px solid var(--eden-line);background:var(--eden-panel);color:var(--eden-ink);border-radius:24px;padding:10px 16px;min-height:44px}.eden10 button.primary,.eden10-nav button.active{background:#c0d5c5;color:#142019}.eden10 .collection-grid{display:block!important;columns:4 210px;column-gap:12px}.eden10 .media{display:inline-block;width:100%;break-inside:avoid;position:relative;border:0!important;padding:0!important;margin:0 0 12px;background:var(--eden-panel);border-radius:12px;overflow:hidden}.eden10 .media>img,.eden10 .media>video{display:block;width:100%;height:auto!important;max-height:none!important;object-fit:contain;margin:0;cursor:zoom-in}.eden10 .media>strong,.eden10 .media>p,.eden10 .media>.toolbar,.eden10 .media>.pairpics,.eden10 .media>small{display:none}.eden10 .media:not(:has(img,video))>strong{display:block;padding:18px}.eden10 .media:not(:has(img,video)){min-height:90px;cursor:pointer}.eden10-boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:16px 0}.eden10-board{display:block;text-align:left;color:inherit;padding:0;min-width:0}.eden10-cover{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:135px;overflow:hidden;border-radius:12px;background:var(--eden-panel)}.eden10-cover img{width:100%;height:100%;object-fit:cover;min-height:0}.eden10-cover img:first-child{grid-row:span 2}.eden10-board strong{display:block;margin-top:8px}.eden10-board small{color:#a1b0a5}.eden10 .eden-storage13{font-size:11px}.eden10-view img,.eden10-view video{display:block;max-width:100%;max-height:65dvh;object-fit:contain;margin:auto}.eden10-view img.zoom{max-width:none;width:180%;max-height:none}.eden10-view .image-stage{overflow:auto;max-height:65dvh}.eden10-view .toolbar{flex-wrap:wrap}.eden10 .eden-selectbar{position:sticky;top:0;z-index:5;background:var(--eden-bg);padding:8px 0}.eden10 .media:focus-visible{outline:2px solid #c0d5c5;outline-offset:2px}@media(max-width:600px){.eden10{padding:10px}.eden10 .collection-grid{columns:2;column-gap:8px}.eden10 .media{margin-bottom:8px}.eden10-boards{grid-template-columns:repeat(2,minmax(0,1fr))}.eden10-cover{height:105px}.eden10 .toolbar{gap:6px}.eden10 button.btn{font-size:12px;padding:9px 12px}}
+
+/* Approved independent application layouts: Asphodel V7 / Zion V9 / Asmodeus V9. */
+.realm-approved{font-family:system-ui,sans-serif;min-width:0;max-width:none!important;padding:0!important}
+.realm-approved .v6cap{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.realm-approved .v6logo{font-size:24px;letter-spacing:-.05em;font-weight:700}
+.realm-approved .v6title{font-weight:550;letter-spacing:-.055em;margin:0}
+.realm-approved .v6bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.realm-approved .btn,.realm-approved .subnav button{min-height:40px}
+.realm-approved input,.realm-approved textarea,.realm-approved select{min-width:0;max-width:100%;font-size:16px}
+.realm-approved .toolbar{flex-wrap:wrap}
+.realm-approved .v6wrap{min-width:0;margin:auto}
+.realm-approved .realm-back{font-size:12px;color:var(--muted);padding:8px 0}
+.realm-asphodel{--bg:#16131a;--ink:#eee7ef;--muted:#b2a7b6;--line:#554458;--panel:#211b25;--accent:#cbb2d2;background:radial-gradient(ellipse at 48% 0,#28212c,#141117 65%);color:var(--ink)}
+.realm-asphodel .v6wrap{max-width:1200px;padding:28px 32px}
+.realm-asphodel .journalmast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid #5a4859;padding-bottom:18px}
+.realm-asphodel .journalmast .v6logo{font:italic 42px Georgia,serif;letter-spacing:-.06em}
+.realm-asphodel .journalmast .realm-back{text-align:right}
+.realm-asphodel .journalintro{padding:14px 0 0;text-align:center}
+.realm-asphodel .journalintro .v6title{font:italic clamp(28px,4vw,42px) Georgia,serif;color:#e1d2df}
+.realm-asphodel .journal-layout{display:grid!important;grid-template-columns:minmax(0,1fr) 270px!important;gap:22px;align-items:start}
+.realm-asphodel .journal-layout>.subnav{grid-column:1/-1;border-bottom:1px solid #443847;justify-content:flex-start;margin:8px 0 0}
+.realm-asphodel .journal-layout>.subnav button.active{background:transparent;border-bottom:2px solid #d2b4d5;border-radius:0}
+.realm-asphodel .journal-main{min-width:0}
+.realm-asphodel .writing-sheet:not(.focus-writing){background:linear-gradient(105deg,#29222e,#211b25 70%)!important;border:1px solid #554458;border-radius:4px;box-shadow:0 15px 50px #0004;padding:35px!important}
+.realm-asphodel .entry-title{font:40px Georgia,serif!important;letter-spacing:-.045em;padding:14px 0!important}
+.realm-asphodel .writing-area textarea{font:18px/1.95 Georgia,serif!important;min-height:460px;padding:14px 0;letter-spacing:.01em}
+.realm-asphodel .journal-year{background:transparent!important;border:0;border-left:1px solid #443847;padding:0 0 0 18px!important;position:static!important}
+.realm-asphodel .mood-pills{border-block:1px solid #443847;padding:10px 0}
+.realm-asphodel .writing-date{font:italic 15px Georgia,serif;color:#cbb2d2}
+.realm-asphodel .v7word{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.realm-asphodel .writing-sheet>.toolbar:last-child{border-top:1px solid #554458;padding-top:15px}
+.realm-asphodel .entry-library .entry-row{background:transparent;border:0;border-bottom:1px solid #554458;padding:18px 0}
+.realm-asphodel .entry-library h2{font:25px Georgia,serif}
+.realm-zion{--bg:#101720;--ink:#e6eef7;--muted:#9aadc2;--line:#2e4054;--panel:#18232f;--accent:#8ab9dd;background:#101720;color:var(--ink)}
+.realm-zion .v6wrap{max-width:1350px;padding:24px 30px}
+.realm-zion .zionrail{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.realm-zion .zionrail .subnav{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;margin:0}
+.realm-zion .zionrail .subnav button{border-radius:5px;padding:10px 14px}
+.realm-zion .zionmain{padding-top:22px}
+.realm-zion .v6title{font-size:clamp(32px,5vw,52px)}
+.realm-zion .zionmetrics{display:flex;flex-wrap:wrap;gap:0;border-block:1px solid var(--line);margin:10px 0 22px}
+.realm-zion .zionmetrics>div{flex:1;min-width:95px;border-right:1px solid var(--line);padding:12px}
+.realm-zion .zionmetrics>div:last-child{border-right:0}
+.realm-zion .zionmetrics strong{display:block;font-size:27px;font-variant-numeric:tabular-nums;margin-top:6px}
+.realm-zion .zionwork{display:flex;flex-direction:column;gap:20px;min-width:0}
+.realm-zion .plan-list{order:0;min-height:180px;background:#121b25;padding:18px;border:1px solid var(--line);border-radius:8px}
+.realm-zion .plan-compose{order:1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important;align-items:end;padding:18px!important;background:#151f29!important;border:1px solid var(--line);border-radius:8px}
+.realm-zion .plan-compose>.v6cap,.realm-zion .plan-compose>label:has(textarea){grid-column:1/-1}
+.realm-zion .plan-compose>button{grid-column:1/-1;justify-self:start}
+.realm-zion .plan-compose .field{margin:0!important}
+.realm-zion .v7queuehead{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.realm-zion .schedule-day,.realm-zion .creator-grid>article,.realm-zion #creatorForm,.realm-zion #streamForm{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.realm-asmod{--bg:#140e17;--ink:#f1e8f1;--muted:#b8a8bb;--line:#493347;--panel:#211725;--accent:#d3a4c1;background:radial-gradient(ellipse at 30% 0,#2e1b2b,#140e17 65%);color:var(--ink)}
+.realm-asmod .v6wrap{max-width:1350px;padding:24px 30px}
+.realm-asmod .ateliermast{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #493347;padding-bottom:12px}
+.realm-asmod .ateliermast .v6logo{font:italic 32px Georgia,serif;color:#e0b4cf}
+.realm-asmod .atelierintro{display:flex;justify-content:space-between;align-items:end;gap:10px;padding:18px 0}
+.realm-asmod .atelierintro .v6title{font:400 clamp(32px,5vw,48px) Georgia,serif}
+.realm-asmod .atelierintro .btn{background:#d3a4c1;color:#221320}
+.realm-asmod .ward-nav{border:0;border-bottom:1px solid var(--line);background:none!important;border-radius:0!important;padding:0 0 10px;margin-bottom:20px}
+.realm-asmod .ward-nav .subnav button.active{background:#d3a4c1;color:#221320;border-radius:3px}
+.realm-asmod #wardForm{display:grid!important;grid-template-columns:minmax(250px,.85fr) minmax(0,1.15fr);gap:18px!important;align-items:start}
+.realm-asmod #wardForm>div:first-child{grid-row:1/span 2;position:sticky!important;top:10px;background:radial-gradient(ellipse at 50% 35%,#362337,#141019 70%);border:1px solid var(--line);border-radius:14px;padding:22px!important;min-width:0}
+.realm-asmod #wardForm>section{display:contents}
+.realm-asmod .ward-settings{grid-column:2;grid-row:1;border:0!important;background:#1f1824!important;padding:18px!important;border-radius:10px!important;align-self:start}
+.realm-asmod #wardForm>section>.section{grid-column:2;grid-row:2;background:#1a151e;border:1px solid var(--line);border-radius:10px;padding:16px!important;margin:0!important}
+.realm-asmod .ward-workspace .asset-list{padding:8px 0 16px;border-bottom:1px solid var(--line)}
+.realm-asmod .ward-workspace .asset-list:last-of-type{border:0}
+.realm-asmod .ward-settings .ward-theme-row{display:flex;gap:10px}
+.realm-asmod .ward-theme-row>label{flex:1}
+.realm-asmod .ward-tools{border-top:1px solid var(--line);padding-top:12px}
+.realm-asmod .profile-card{max-width:370px!important;margin:auto!important}
+.realm-asmod .ward-saved{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))!important;gap:18px}
+.realm-asmod .ward-saved>article{background:#241a29;border:0;border-radius:14px;padding:18px;min-width:0}
+.realm-asmod .ward-saved>article>strong{font:20px Georgia,serif}
+.realm-asmod .atelierstage{font-size:10px;letter-spacing:.14em;color:#d8a6c7;text-align:center}
+.realm-asmod .v7atelierhint{color:#c8a6bd;font-size:12px;text-align:center;margin:8px 0 16px}
+.realm-asmod .ward-workspace section h2{font:500 15px system-ui;color:#e7c4db}
+@media(max-width:720px){
+.realm-approved .v6wrap{padding:14px}
+.realm-asphodel .journalmast{grid-template-columns:1fr auto}.realm-asphodel .journalmast>.v6cap{display:none}
+.realm-asphodel .journalmast .v6logo{font-size:34px}.realm-asphodel .journalintro{display:none}
+.realm-asphodel .journal-layout{display:flex!important;flex-direction:column;gap:20px}.realm-asphodel .journal-layout>*{width:100%}
+.realm-asphodel .writing-sheet:not(.focus-writing){padding:17px!important}.realm-asphodel .writing-area textarea{min-height:340px;font-size:17px!important}
+.realm-asphodel .entry-title{font-size:32px!important}.realm-asphodel .journal-year{border-left:0;border-top:1px solid #443847;padding:16px 0!important}
+.realm-zion .plan-compose{grid-template-columns:repeat(2,minmax(0,1fr))}.realm-zion .zionmetrics>div{padding:8px}
+.realm-asmod #wardForm{display:flex!important;flex-direction:column;gap:12px!important}.realm-asmod #wardForm>div:first-child{position:static!important;width:100%;padding:12px!important}
+.realm-asmod .ward-settings,.realm-asmod #wardForm>section>.section{width:100%}.realm-asmod .atelierintro .v6title{font-size:32px}
+}
 </style></head><body><div id="shell" class="shell"><div class="a"><header class="top"><span class="brand">elysium.</span><nav class="nav"><button data-page="Home">Home</button><button data-page="Applications">Apps</button><button data-page="Settings">Settings</button></nav><button class="avatar" data-page="Account" aria-label="Account">H</button></header><div class="hero"><h1 class="title">Haruki.</h1><span class="small">01 — 06 / Applications</span></div><div class="apps"><button class="app" data-app="0"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"></path></svg></span><span><strong>Avalon</strong><small>Reading Room</small></span><span class="arrow">↗</span></button><button class="app" data-app="1"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"></path></svg></span><span><strong>Eden</strong><small>Collections &amp; media</small></span><span class="arrow">↗</span></button><button class="app" data-app="2"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"></path></svg></span><span><strong>Asphodel</strong><small>Journal</small></span><span class="arrow">↗</span></button><button class="app" data-app="3"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"></path></svg></span><span><strong>Arcadia</strong><small>Daily life</small></span><span class="arrow">↗</span></button><button class="app" data-app="4"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"></path><circle cx="17" cy="4" r="2"></circle></svg></span><span><strong>Terravale</strong><small>Worldbuilding</small></span><span class="arrow">↗</span></button><button class="app" data-app="5"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 8-2 6-6 2 2-6 6-2Z"></path></svg></span><span><strong>Wayfinder</strong><small>Maps &amp; exploration</small></span><span class="arrow">↗</span></button></div><footer class="foot"><span>ELYSIUM / PRIVATE WORKSPACE</span><button data-page="Search">Search · Ctrl K</button></footer></div></div></div><dialog id="modal"><button class="close" data-act="close" aria-label="Close">✕</button><div id="modalbody"></div></dialog><script>const apps=[['Avalon','Reading Room','<path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"/>'],['Eden','Collections & media','<path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"/>'],['Asphodel','Journal','<path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"/>'],['Arcadia','Daily life','<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>'],['Babylon','Terravale · live platform','<path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"/><circle cx="17" cy="4" r="2"/>'],['Styx','Wayfinder · maps & exploration','<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/>']];
 apps.push(['Paimon','Terravale · standalone Codex','<path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5"/>'],['Naberius','Name generator','<path d="M4 20 19 5M14 5h5v5M4 4h5M6 2v5"/>'],['Zion','Streaming & creator links','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>']);
 apps.push(['Chronos','The Timekeeper · calendar & reminders','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>'],['Mammon','The Treasury · personal & household finances','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M15 15h3"/>']);
@@ -458,6 +547,42 @@ window.addEventListener('click',async e=>{
  if(card&&!edenSelecting&&!b&&!e.target.closest('a,video'))eden10Open(card.dataset.eden10Item);
 },true);
 window.addEventListener('keydown',e=>{if(page==='Eden'&&!edenSelecting&&['Enter',' '].includes(e.key)&&e.target.matches('[data-eden10-item]')){e.preventDefault();eden10Open(e.target.dataset.eden10Item)}});
+
+
+/* Integrate approved page layouts without replacing the live workspace model. */
+const approvedRealmRender=render;
+render=function(){
+ approvedRealmRender();
+ if(!['Asphodel','Zion','Asmodeus'].includes(page))return;
+ const main=document.querySelector('#shell main'),head=main?.querySelector('.pagehead');if(!main||!head||main.querySelector('.v6wrap'))return;
+ const make=(tag,cls,html='')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;return el};
+ const wrap=make('div','v6wrap'),back='<button type="button" class="realm-back" data-page="Home">← Elysium</button>';
+ const rest=()=>[...main.children].filter(el=>el!==head);
+ main.classList.add('realm-approved',page==='Asphodel'?'realm-asphodel':page==='Zion'?'realm-zion':'realm-asmod');
+ if(page==='Asphodel'){
+ wrap.innerHTML='<header class="journalmast"><span class="v6cap">Private journal</span><span class="v6logo">Asphodel</span>'+back+'</header><div class="journalintro"><div class="v6cap">A record of days</div><h1 class="v6title">The quiet pages.</h1></div>';
+ rest().forEach(el=>wrap.append(el));
+ const t=wrap.querySelector('textarea[name=entry]'),bar=wrap.querySelector('.writing-sheet>.toolbar:last-child');
+ if(t&&bar){const n=make('span','v7word');bar.append(n);const update=()=>{n.textContent=(t.value.trim()?t.value.trim().split(/\s+/).length:0)+' words'};t.addEventListener('input',update);update()}
+ }else if(page==='Zion'){
+ const rail=make('header','zionrail','<div><div class="v6logo">ZION /</div><div class="v6cap">Creator operations</div></div>');
+ const nav=main.querySelector('.subnav');if(nav)rail.append(nav);rail.insertAdjacentHTML('beforeend',back);
+ const pane=make('section','zionmain','<div class="v6bar"><div><div class="v6cap">Haruki / creator studio</div><h1 class="v6title"></h1></div><a class="btn" href="https://www.twitch.tv/Haruki_Kurosune_VT" target="_blank" rel="noopener noreferrer">Twitch ↗</a></div>');
+ pane.querySelector('h1').textContent=zionTab;
+ const plans=db.streamPlans||[],metrics=make('div','zionmetrics');
+ for(const [label,count] of [['Open plans',plans.filter(x=>!x.done).length],['Scheduled',plans.filter(x=>x.date&&!x.done).length],['Creators',(db.creators||[]).length]])metrics.append(make('div','','<span class="v6cap">'+label+'</span><strong>'+count+'</strong>'));
+ pane.append(metrics);const work=make('div','zionwork');rest().forEach(el=>work.append(el));
+ const form=work.querySelector('.plan-compose'),list=work.querySelector('.plan-list');
+ if(form)form.prepend(make('div','v6cap','Create a plan'));
+ if(list){const bar=make('div','v7queuehead','<span class="v6cap">Production queue</span><button type="button" class="btn">New plan ↓</button>');bar.querySelector('button').onclick=()=>{form?.scrollIntoView({behavior:'smooth',block:'start'});form?.querySelector('input')?.focus({preventScroll:true})};list.prepend(bar)}
+ pane.append(work);wrap.append(rail,pane);
+ }else{
+ wrap.innerHTML='<header class="ateliermast"><span class="v6logo">Asmodeus / atelier</span>'+back+'</header><div class="atelierintro"><div><div class="v6cap">Personal identity studio</div><h1 class="v6title">'+(wardTab==='Dress'?'Dressing room':'The wardrobe')+'</h1></div><button type="button" class="btn" data-ward-action="new">+ New look</button></div>';
+ rest().forEach(el=>wrap.append(el));
+ const stage=wrap.querySelector('.ward-workspace>div:first-child');if(stage){stage.prepend(make('p','v7atelierhint','Edit your identity directly on the profile.'));stage.prepend(make('div','atelierstage','PROFILE PREVIEW'))}
+ }
+ head.remove();main.append(wrap);
+};
 
 // Entering the dressing room from saved looks starts a clean outfit;
 // opening an existing look uses the original edit handler.
