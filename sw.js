@@ -1,5 +1,5 @@
-const CACHE='elysium-shell-2',ROOT=new URL('./',self.location.href);
-const CORE=['./','index.html','manifest.webmanifest','elysium-icon.svg'];
+const CACHE='elysium-shell-3',ROOT=new URL('./',self.location.href);
+const CORE=['./','index.html','manifest.webmanifest','elysium-eclipse-32.png','elysium-eclipse-180.png','elysium-eclipse-192.png','elysium-eclipse-512.png'];
 const OPTIONAL=['apps/avalon/index.html','apps/avalon/release-feed.js','apps/avalon/merge.js','apps/chronos/index.html','apps/chronos/interface.css','apps/mammon/index.html','apps/mammon/interface.css','apps/mammon/schedules.js','apps/realm.js','apps/uk-holidays.js'];
 const allowed=new Set([...CORE,...OPTIONAL,'','apps/avalon/','apps/chronos/','apps/mammon/']);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(CORE);await Promise.allSettled(OPTIONAL.map(p=>c.add(p)));})()));
