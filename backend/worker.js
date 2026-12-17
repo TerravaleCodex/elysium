@@ -23,6 +23,23 @@ export default{async fetch(request,env){
  if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600"}})}
  if(request.method==="GET"&&["/","/health"].includes(url.pathname)){let storage="unavailable";try{if(env.VAULT){await env.VAULT.list({limit:1});storage="connected"}}catch{}return respond({service:"elysium-api",mode:"owner-sync",storage,authentication:"owner-verification",trustedDevices:true,sync:true,manualBackup:true},storage==="connected"?200:503)}
  if(url.pathname==="/session"&&request.method==="GET"){const status=await owner(request);return respond({authorized:status===200},status)}
+ // Narrow device API; the database validates the credential again for every operation.
+ if(url.pathname==="/device/rpc"&&request.method==="POST"){
+  const secret=deviceSecret(request);if(!secret)return respond({error:"Trusted device required"},401);
+  const status=await owner(request);if(status!==200)return respond({error:"Trusted device unavailable"},status);
+  try{
+   const body=JSON.parse(new TextDecoder().decode(await readBounded(request,5*1024*1024)));
+   const allowed=new Set(["realm_read","realm_save","avalon_read","avalon_save","chronos_finance_feed"]);
+   if(!allowed.has(body.operation)||!body.args||typeof body.args!=="object"||Array.isArray(body.args))return respond({error:"Operation not permitted"},403);
+   const result=await dataRpc(request,body.operation,body.args);
+   if(!result.ok){if([401,403].includes(result.status))return respond({error:"Application access denied"},403);return respond({error:"Private application request failed"},result.status===400?400:503)}
+   return respond(await result.json());
+  }catch{return respond({error:"Private application request failed"},503)}
+ }
+ if(url.pathname==="/device/forget"&&request.method==="POST"){
+  const secret=deviceSecret(request);if(!secret)return respond({error:"Trusted device required"},401);
+  try{const res=await fetch(DATA_API+"/rpc/cerberus_device_forget",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret}),cache:"no-store"});if(!res.ok)return respond({error:"Device revocation unavailable"},503);return respond({forgotten:true})}catch{return respond({error:"Device revocation unavailable"},503)}
+ }
  const appRoute=url.pathname.match(/^\/apps\/(avalon|styx|naberius)\/sync$/);
  if(appRoute&&["GET","POST"].includes(request.method)){
  const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);
