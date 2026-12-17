@@ -2,7 +2,14 @@
 const DATA_API="https://ep-nameless-dew-bg4f856m.apirest.c-9.eu-central-1.aws.neon.tech/elysium/rest/v1";
 const ORIGIN="https://terravalecodex.github.io",CHUNK=8*1024*1024,MAX=8*1024*1024*1024;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+// Device credentials are opaque 256-bit secrets, validated by Neon on every request.
+function deviceSecret(request){const m=/^Bearer device\.([a-f0-9]{64})$/.exec(request.headers.get("Authorization")||"");return m?.[1]||null}
+function dataRpc(request,name,args={}){
+ const secret=deviceSecret(request);
+ return fetch(DATA_API+"/rpc/"+(secret?"cerberus_device_rpc":name),{method:"POST",headers:{...(secret?{}:{Authorization:request.headers.get("Authorization")||""}),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(secret?{device_secret:secret,operation:name,args}:args),cache:"no-store"});
+}
 async function owner(request){
+ const secret=deviceSecret(request);if(secret){try{const res=await fetch(DATA_API+"/rpc/cerberus_device_check",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret}),cache:"no-store"});return res.ok?((await res.json())===true?200:401):503}catch{return 503}}
  const bearer=request.headers.get("Authorization");
  if(!bearer||!/^Bearer [A-Za-z0-9_.-]+$/.test(bearer)||bearer.length>12000)return 401;
  try{const res=await fetch(DATA_API+"/rpc/cerberus_owner",{method:"POST",headers:{Authorization:bearer,"Content-Type":"application/json",Accept:"application/json"},body:"{}"});if(!res.ok)return [401,403].includes(res.status)?401:503;return (await res.json())===true?200:403}catch{return 503}
@@ -14,13 +21,13 @@ export default{async fetch(request,env){
  const respond=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
  if(origin&&origin!==ORIGIN)return respond({error:"Forbidden origin"},403);
  if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600"}})}
- if(request.method==="GET"&&["/","/health"].includes(url.pathname)){let storage="unavailable";try{if(env.VAULT){await env.VAULT.list({limit:1});storage="connected"}}catch{}return respond({service:"elysium-api",mode:"owner-sync",storage,authentication:"owner-verification",sync:true,manualBackup:true},storage==="connected"?200:503)}
+ if(request.method==="GET"&&["/","/health"].includes(url.pathname)){let storage="unavailable";try{if(env.VAULT){await env.VAULT.list({limit:1});storage="connected"}}catch{}return respond({service:"elysium-api",mode:"owner-sync",storage,authentication:"owner-verification",trustedDevices:true,sync:true,manualBackup:true},storage==="connected"?200:503)}
  if(url.pathname==="/session"&&request.method==="GET"){const status=await owner(request);return respond({authorized:status===200},status)}
  const appRoute=url.pathname.match(/^\/apps\/(avalon|styx|naberius)\/sync$/);
  if(appRoute&&["GET","POST"].includes(request.method)){
  const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);
  try{
- const rpc=(name,body)=>fetch(DATA_API+"/rpc/"+name,{method:"POST",headers:{Authorization:request.headers.get("Authorization"),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)});
+ const rpc=(name,body)=>dataRpc(request,name,body);
  const app_name=appRoute[1];
  if(request.method==="GET"){const res=await rpc("elysium_app_read",{app_name});if(!res.ok)return respond({error:"App state unavailable"},503);return respond(await res.json())}
  const body=JSON.parse(new TextDecoder().decode(await readBounded(request,4096)));
@@ -33,7 +40,7 @@ export default{async fetch(request,env){
  if(url.pathname==="/sync"&&["GET","POST"].includes(request.method)){
  const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);
  try{
- const rpc=(name,body)=>fetch(DATA_API+"/rpc/"+name,{method:"POST",headers:{Authorization:request.headers.get("Authorization"),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)});
+ const rpc=(name,body)=>dataRpc(request,name,body);
  if(request.method==="GET"){const res=await rpc("elysium_sync_read",{});if(!res.ok)return respond({error:"Cloud state unavailable"},503);return respond(await res.json())}
  const body=JSON.parse(new TextDecoder().decode(await readBounded(request,4096)));
  if(!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0||!uuid.test(body.backupId||""))return respond({error:"Invalid sync request"},400);
