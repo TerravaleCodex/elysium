@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Elysium",
+  "short_name": "Elysium",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#252027",
+  "theme_color": "#252027",
+  "icons": [
+    {
+      "src": "elysium-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
