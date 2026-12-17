@@ -481,17 +481,17 @@ async function backupCloud15(button){
  for(const file of files)file.offset+=workspace.size;
  const archive=new Blob([workspace,...blobs]),totalBytes=archive.size,chunkCount=Math.ceil(totalBytes/CHUNK15);
  if(totalBytes>8*1024*1024*1024)throw Error("Snapshot exceeds the 8 GiB upload limit.");
- const id=crypto.randomUUID(),base="/backups/"+id;
- for(let i=0;i<chunkCount;i++){
+ const fingerprint=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({revision:expectedRevision,workspace:await workspace.text(),files})));const resumeKey='elysium.backup.pending.'+Array.from(new Uint8Array(fingerprint),x=>x.toString(16).padStart(2,'0')).join('');let pending;try{pending=JSON.parse(localStorage.getItem(resumeKey)||'null')}catch{}const id=pending?.id||crypto.randomUUID(),base="/backups/"+id;let nextChunk=Math.min(chunkCount,Math.max(0,Number(pending?.next)||0));localStorage.setItem(resumeKey,JSON.stringify({id,next:nextChunk}));
+ for(let i=nextChunk;i<chunkCount;i++){
    update("Uploading "+files.length+" files across all boards · "+Math.floor(i/chunkCount*100)+"% · chunk "+(i+1)+"/"+chunkCount);
    const part=archive.slice(i*CHUNK15,(i+1)*CHUNK15);
    const result=await send(base+"/chunks/"+i,"PUT",part,"application/octet-stream");
-   if(result.saved!==true||result.bytes!==part.size)throw Error("Cloud did not confirm a chunk.");
+   if(result.saved!==true||result.bytes!==part.size)throw Error("Cloud did not confirm a chunk.");localStorage.setItem(resumeKey,JSON.stringify({id,next:i+1}));
  }
  update("Verifying cloud backup…");
  const receipt=await send(base+"/complete","POST",JSON.stringify({format:"elysium-backup-v1",workspaceBytes:workspace.size,totalBytes,chunkCount,files}),"application/json");
  if(receipt.saved!==true||receipt.id!==id||receipt.totalBytes!==totalBytes)throw Error("Cloud did not confirm the completed backup.");
- update("Saving workspace to Neon…");const commit=await send("/sync","POST",JSON.stringify({expectedRevision,backupId:id}),"application/json");if(commit.saved!==true||!Number.isSafeInteger(commit.revision))throw Error("Snapshot uploaded, but cloud revision was not committed.");localStorage.setItem("elysium.cloudRevision",String(commit.revision));
+ update("Saving workspace to Neon…");const commit=await send("/sync","POST",JSON.stringify({expectedRevision,backupId:id}),"application/json");if(commit.saved!==true||!Number.isSafeInteger(commit.revision))throw Error("Snapshot uploaded, but cloud revision was not committed.");localStorage.setItem("elysium.cloudRevision",String(commit.revision));localStorage.removeItem(resumeKey);
  const msg="Cloud sync saved · revision "+commit.revision+" · "+formatBytes13(totalBytes)+" · "+new Date(receipt.savedAt).toLocaleString();
  const el=document.getElementById("cloudBackupStatus");if(el)el.textContent=msg;alert(msg+"\nBackup ID: "+id+"\nLocal data remains intact.");
  }catch(e){if(e.message==="CERBERUS_REQUIRED"){show('<h2>Cerberus · reconnect</h2><p>Your local changes are safe. Reconnect your Discord account, then return to save.</p><div class="toolbar"><a class="btn primary" href="cerberus/?return=save">Connect and resume save →</a><button class="btn" data-act="close">Cancel</button></div>');return}const msg="Cloud backup failed: "+e.message;const el=document.getElementById("cloudBackupStatus");if(el)el.textContent=msg;alert(msg+"\nYour local data has not been changed.");}
