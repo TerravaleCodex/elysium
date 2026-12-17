@@ -441,6 +441,8 @@ let cloudBusy15=false;
 const CLOUD15="https://elysium-api.hu-cz-yeovil.workers.dev",AUTH15="https://ep-nameless-dew-bg4f856m.neonauth.c-9.eu-central-1.aws.neon.tech/elysium/auth",CHUNK15=8*1024*1024;
 let cloudAuth15;
 async function cloudToken15(force=false){
+ try{const device=JSON.parse(localStorage.getItem('elysium.trustedDevice')||'null');if(device?.secret&&/^[a-f0-9]{64}$/.test(device.secret)&&Date.parse(device.expiresAt)>Date.now()){const res=await fetch(CLOUD15+"/session",{headers:{Authorization:"Bearer device."+device.secret},cache:"no-store"});if(res.ok)return "device."+device.secret;if([401,403].includes(res.status))localStorage.removeItem('elysium.trustedDevice');else throw Error("Trusted device verification unavailable")}}catch(e){if(e.message==="Trusted device verification unavailable")throw e}
+
  if(!cloudAuth15){const mod=await import("https://esm.sh/@neondatabase/auth@0.7.0-beta?bundle");cloudAuth15=mod.createAuthClient(AUTH15)}
  const jwt=t=>typeof t==="string"&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(t);
  const valid=t=>{if(!jwt(t))return false;try{return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).exp>Date.now()/1000+30}catch{return false}};
