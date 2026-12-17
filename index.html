@@ -440,13 +440,16 @@ window.addEventListener('click',async e=>{let b=e.target.closest('button[data-ac
 let cloudBusy15=false;
 const CLOUD15="https://elysium-api.hu-cz-yeovil.workers.dev",AUTH15="https://ep-nameless-dew-bg4f856m.neonauth.c-9.eu-central-1.aws.neon.tech/elysium/auth",CHUNK15=8*1024*1024;
 let cloudAuth15;
-async function cloudToken15(){
+async function cloudToken15(force=false){
  if(!cloudAuth15){const mod=await import("https://esm.sh/@neondatabase/auth@0.7.0-beta?bundle");cloudAuth15=mod.createAuthClient(AUTH15)}
- const session=await cloudAuth15.getSession();if(session.error||!session.data?.user){const retry=await cloudAuth15.getSession({query:{disableCookieCache:true}});if(retry.error||!retry.data?.user)throw Error("CERBERUS_REQUIRED");Object.assign(session,retry)}
- const isJWT=t=>typeof t==="string"&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(t);
- let token=[session.data?.session?.access_token,session.data?.session?.token].find(isJWT);
- if(!token&&typeof cloudAuth15.getJWTToken==="function"){try{const t=await cloudAuth15.getJWTToken();if(isJWT(t))token=t}catch{}}
- if(!token){const res=await fetch(AUTH15+"/token",{credentials:"include",cache:"no-store",headers:{Accept:"application/json"}});if(res.ok){const body=await res.json();token=[body?.token,body?.data?.token].find(isJWT)}}
+ const jwt=t=>typeof t==="string"&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(t);
+ const valid=t=>{if(!jwt(t))return false;try{return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).exp>Date.now()/1000+30}catch{return false}};
+ let session=await cloudAuth15.getSession(force?{query:{disableCookieCache:true}}:undefined);
+ if(!session.data?.user||session.error)session=await cloudAuth15.getSession({query:{disableCookieCache:true}});
+ if(session.error||!session.data?.user)throw Error("CERBERUS_REQUIRED");
+ let token=!force?[session.data?.session?.access_token,session.data?.session?.token].find(valid):null;
+ if(!token){const res=await fetch(AUTH15+"/token",{credentials:"include",cache:"no-store",headers:{Accept:"application/json"}});if(res.ok){const body=await res.json();token=[body?.token,body?.data?.token].find(valid)}else if(![401,403].includes(res.status))throw Error("Authentication service unavailable (HTTP "+res.status+").")}
+ if(!token&&typeof cloudAuth15.getJWTToken==="function"){try{const t=await cloudAuth15.getJWTToken();if(valid(t))token=t}catch{}}
  if(!token)throw Error("CERBERUS_REQUIRED");return token;
 }
 async function backupCloud15(button){
@@ -458,8 +461,8 @@ async function backupCloud15(button){
  async function send(path,method,body,type){
    if(Date.now()-refreshed>120000){token=await cloudToken15();refreshed=Date.now()}
    const run=()=>fetch(CLOUD15+path,{method,headers:{Authorization:"Bearer "+token,...(type?{"Content-Type":type}:{})},body,cache:"no-store"});
-   let res=await run();if(res.status===401){token=await cloudToken15();refreshed=Date.now();res=await run()}
-   let result;try{result=await res.json()}catch{throw Error("Unexpected response (HTTP "+res.status+").")}
+   let res=await run();if(res.status===401){token=await cloudToken15(true);refreshed=Date.now();res=await run()}
+   if(res.status===401)throw Error("CERBERUS_REQUIRED");let result;try{result=await res.json()}catch{throw Error("Unexpected response (HTTP "+res.status+").")}
    if(!res.ok)throw Error(result.error||"Cloud request failed (HTTP "+res.status+").");return result;
  }
  const access=await send("/session","GET");if(access.authorized!==true)throw Error("Cerberus did not grant owner access.");
@@ -489,7 +492,7 @@ async function backupCloud15(button){
  update("Saving workspace to Neon…");const commit=await send("/sync","POST",JSON.stringify({expectedRevision,backupId:id}),"application/json");if(commit.saved!==true||!Number.isSafeInteger(commit.revision))throw Error("Snapshot uploaded, but cloud revision was not committed.");localStorage.setItem("elysium.cloudRevision",String(commit.revision));
  const msg="Cloud sync saved · revision "+commit.revision+" · "+formatBytes13(totalBytes)+" · "+new Date(receipt.savedAt).toLocaleString();
  const el=document.getElementById("cloudBackupStatus");if(el)el.textContent=msg;alert(msg+"\nBackup ID: "+id+"\nLocal data remains intact.");
- }catch(e){if(e.message==="CERBERUS_REQUIRED"){show('<h2>Cerberus · reconnect</h2><p>Your local changes are safe. Reconnect your Discord account, then return to save.</p><div class="toolbar"><a class="btn primary" href="cerberus/?return=cloud">Connect to Cerberus →</a><button class="btn" data-act="close">Cancel</button></div>');return}const msg="Cloud backup failed: "+e.message;const el=document.getElementById("cloudBackupStatus");if(el)el.textContent=msg;alert(msg+"\nYour local data has not been changed.");}
+ }catch(e){if(e.message==="CERBERUS_REQUIRED"){show('<h2>Cerberus · reconnect</h2><p>Your local changes are safe. Reconnect your Discord account, then return to save.</p><div class="toolbar"><a class="btn primary" href="cerberus/?return=save">Connect and resume save →</a><button class="btn" data-act="close">Cancel</button></div>');return}const msg="Cloud backup failed: "+e.message;const el=document.getElementById("cloudBackupStatus");if(el)el.textContent=msg;alert(msg+"\nYour local data has not been changed.");}
  finally{cloudBusy15=false;button.disabled=false;button.textContent="Save to cloud"}
 }
 window.addEventListener("click",e=>{const b=e.target.closest("button[data-cloud-backup]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();backupCloud15(b)},true);
@@ -501,7 +504,7 @@ async function restoreCloud16(button){
  try{
  if(!vaultReady)throw Error("Local workspace is not ready.");
  update("Checking cloud…");let token=await cloudToken15(),refreshed=Date.now();
- async function get(path){if(Date.now()-refreshed>120000){token=await cloudToken15();refreshed=Date.now()}let res=await fetch(CLOUD15+path,{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(res.status===401){token=await cloudToken15();refreshed=Date.now();res=await fetch(CLOUD15+path,{headers:{Authorization:"Bearer "+token},cache:"no-store"})}if(!res.ok)throw Error("Cloud request failed (HTTP "+res.status+").");return res}
+ async function get(path){if(Date.now()-refreshed>120000){token=await cloudToken15();refreshed=Date.now()}let res=await fetch(CLOUD15+path,{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(res.status===401){token=await cloudToken15(true);refreshed=Date.now();res=await fetch(CLOUD15+path,{headers:{Authorization:"Bearer "+token},cache:"no-store"})}if(res.status===401)throw Error("CERBERUS_REQUIRED");if(!res.ok)throw Error("Cloud request failed (HTTP "+res.status+").");return res}
  const remote=await (await get("/sync")).json();
  if(!remote.revision||!remote.payload)throw Error("No cloud workspace has been saved yet.");
  const {backupId,workspace,manifest}=remote.payload;
@@ -643,12 +646,6 @@ window.addEventListener('online',sysRefresh);window.addEventListener('offline',s
 const sysBackup=backupCloud15,sysRestore=restoreCloud16;
 backupCloud15=async function(b){const before=localStorage.getItem('elysium.cloudRevision');const changes=sysRead();await sysBackup(b);const after=localStorage.getItem('elysium.cloudRevision');if(after&&after!==before){const dirty=(sysRead().change||0)!==(changes.change||0);sysSet({last:Date.now(),dirty});sysState=dirty?'Cloud saved — newer local changes pending':'Cloud save confirmed'}sysRefresh()};
 restoreCloud16=async function(b){const before=localStorage.getItem('elysium.cloudRevision');await sysRestore(b);const after=localStorage.getItem('elysium.cloudRevision');if(after&&after!==before){sysSet({last:Date.now(),dirty:false});sysState='Cloud revision loaded'}sysRefresh()};
-// Restore the cloud panel after Cerberus authentication; never auto-overwrite local data.
-if(new URLSearchParams(location.search).get('resume')==='cloud'){
- history.replaceState(null,'',location.pathname+location.hash);
- const resumeCloud=setInterval(()=>{if(vaultReady){clearInterval(resumeCloud);sysPanel('sync');void sysRefreshRemote()}},250);
- setTimeout(()=>clearInterval(resumeCloud),15000);
-}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline installation unavailable',err));
 const sysLaunch=launchProject;launchProject=function(n){if(hostedApps[n]&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){const u=new URL(hostedApps[n],location.href);if(u.origin===location.origin&&u.pathname.startsWith(new URL('./',location.href).pathname)){location.href=u.href;return}}sysLaunch(n)};
 
@@ -657,5 +654,5 @@ apps.push(['Hypnos','Sleep & dreams','<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 1
 Object.assign(hostedApps,{Hypnos:'apps/hypnos/index.html',Eir:'apps/eir/index.html'});
 // Entering the dressing room from saved looks starts a clean outfit;
 // opening an existing look uses the original edit handler.
-(async()=>{document.getElementById('shell').innerHTML='<p style="padding:24px">Opening Elysium…</p>';try{vaultDB=await openVault();let existing=await readVault();if(existing)db={...structuredClone(defaults),...existing};if(!existing||db.media.some(m=>m.data?.startsWith('data:'))){document.getElementById('shell').innerHTML='<p style="padding:24px">Preparing local media storage…</p>';await writeVault(db)}vaultReady=true;render();if(new URLSearchParams(location.search).get('resume')==='cloud'){history.replaceState(null,'',location.pathname);sysPanel('sync')}}catch(e){console.error(e);document.getElementById('shell').innerHTML='<div style="padding:24px"><h2>Local storage unavailable</h2><p>'+esc(e.message)+'</p><p>Existing storage has not been reset. Close other Elysium tabs and reload.</p><button onclick="location.reload()">Retry</button></div>'}})();
+(async()=>{document.getElementById('shell').innerHTML='<p style="padding:24px">Opening Elysium…</p>';try{vaultDB=await openVault();let existing=await readVault();if(existing)db={...structuredClone(defaults),...existing};if(!existing||db.media.some(m=>m.data?.startsWith('data:'))){document.getElementById('shell').innerHTML='<p style="padding:24px">Preparing local media storage…</p>';await writeVault(db)}vaultReady=true;render();const resume=new URLSearchParams(location.search).get('resume');if(['cloud','save'].includes(resume)){history.replaceState(null,'',location.pathname);sysPanel('sync');if(resume==='save'){const b=document.querySelector('[data-cloud-backup]');if(b)void backupCloud15(b)}}}catch(e){console.error(e);document.getElementById('shell').innerHTML='<div style="padding:24px"><h2>Local storage unavailable</h2><p>'+esc(e.message)+'</p><p>Existing storage has not been reset. Close other Elysium tabs and reload.</p><button onclick="location.reload()">Retry</button></div>'}})();
 </script></body></html>
