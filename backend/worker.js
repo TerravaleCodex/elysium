@@ -23,7 +23,59 @@ export default{async fetch(request,env){
  if(origin===ORIGIN)headers["Access-Control-Allow-Origin"]=ORIGIN;
  const respond=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
  if(origin&&origin!==ORIGIN)return respond({error:"Forbidden origin"},403);
- if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600"}})}
+ if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization, X-File-Name","Access-Control-Max-Age":"600"}})}
+ if(url.pathname==='/eir/calendar'&&request.method==='GET'){
+  const status=await owner(request);
+  if(status!==200)return respond({},status);
+  try{
+   const r=await dataRpc(request,'realm_read',{target:'eir'});
+   if(!r.ok)return respond({},503);
+   const state=await r.json();
+   const visits=state.payload?.Appointments||[];
+   return respond(visits.filter(x=>x.share===true&&/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>{
+    const t=/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)?x.time:'';
+    return {date:x.date,time:t,duration:Math.max(1,Math.min(1440,Number(x.duration)||30))};
+   }));
+  }catch{return respond({},503)}
+ }
+ if(url.pathname==='/eir/files'||url.pathname.startsWith('/eir/files/')){
+  const status=await owner(request);
+  if(status!==200)return respond({},status);
+  const prefix='private/eir/documents/',id=url.pathname.slice('/eir/files/'.length);
+  if(id&&!uuid.test(id))return respond({},404);
+  try{
+   if(request.method==='GET'&&!id){
+    let cursor;const files=[];
+    do{
+     const page=await env.VAULT.list({prefix,cursor,include:['customMetadata']});
+     for(const o of page.objects)files.push({id:o.key.slice(prefix.length),name:decodeURIComponent(o.customMetadata.name),size:o.size,uploaded:o.uploaded});
+     cursor=page.truncated?page.cursor:undefined;
+    }while(cursor);
+    return respond(files);
+   }
+   if(request.method==='GET'&&id){
+    const o=await env.VAULT.get(prefix+id);
+    if(!o)return respond({},404);
+    return new Response(o.body,{headers:{...headers,'Content-Type':'application/octet-stream','Content-Disposition':'attachment','Content-Security-Policy':"default-src 'none'"}});
+   }
+   if(request.method==='POST'&&id&&url.search==='?remove'){
+    await env.VAULT.delete(prefix+id);return respond({removed:true});
+   }
+   if(request.method==='POST'&&!id){
+    const name=encodeURIComponent(decodeURIComponent(request.headers.get('X-File-Name')||'').replace(/[\/\\\x00-\x1f]/g,'_'));
+    if(!name||name.length>800)return respond({error:'Use a shorter file name.'},400);
+    let bytes;
+    try{bytes=await readBounded(request,10*1024*1024)}catch{return respond({error:'Choose a file up to 10 MB.'},413)}
+    const sig=Array.from(bytes.slice(0,8)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(![['.pdf','255044462d'],['.png','89504e470d0a1a0a'],['.jpg','ffd8ff'],['.jpeg','ffd8ff']].some(([ext,magic])=>name.toLowerCase().endsWith(ext)&&sig.startsWith(magic)))return respond({error:'Choose a PDF, JPEG or PNG.'},400);
+    const key=prefix+crypto.randomUUID();
+    if(!await fitsVault(env.VAULT,key,bytes.length))return respond({error:'Storage limit reached.'},507);
+    await env.VAULT.put(key,bytes,{customMetadata:{name}});
+    return respond({saved:true});
+   }
+   return respond({},405);
+  }catch{return respond({},503)}
+ }
  // Owner-only shared preferred sleep window. No sleep logs or notes are stored here.
  if(url.pathname==="/sleep/preference"&&["GET","POST"].includes(request.method)){
   const status=await owner(request);if(status!==200)return respond({error:"Cerberus required"},status);
@@ -213,3 +265,4 @@ export default{async fetch(request,env){
  return respond({error:"Method not allowed"},405);
  }catch{return respond({error:"Backup operation failed"},503)}
 }};
+
