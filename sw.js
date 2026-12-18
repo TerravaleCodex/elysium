@@ -1,5 +1,5 @@
-const CACHE='elysium-shell-26',ROOT=new URL('./',self.location.href);
-const CORE=['./','index.html','manifest.webmanifest'];
+const CACHE='elysium-shell-27',ROOT=new URL('./',self.location.href);
+const CORE=['./','index.html','manifest.webmanifest','elysium-crescent-favicon-32.png','elysium-crescent-favicon-64.png','elysium-crescent-180.png','elysium-crescent-192.png','elysium-crescent-512.png','elysium-crescent-maskable-512.png'];
 const OPTIONAL=['apps/hypnos/index.html','apps/sleep-schedule.js','haruki/week.js','haruki/haru.webp','haruki/pats.gif','haruki/portrait.webp','haruki/full.webp','apps/zion/index.html','apps/arcadia/index.html','apps/asphodel/index.html','apps/asmodeus/index.html','apps/asmodeus/studio.js','apps/asmodeus/studio.css','apps/eden/index.html','apps/eden/viewer.js','apps/eden/viewer.css','apps/eden/board-controls.css','apps/avalon/index.html','apps/avalon/release-feed.js','apps/avalon/merge.js','apps/chronos/index.html','apps/chronos/interface.css','apps/mammon/index.html','apps/mammon/interface.css','apps/mammon/schedules.js','apps/realm.js','apps/uk-holidays.js'];
 const allowed=new Set([...CORE,...OPTIONAL,'','apps/hypnos/','apps/zion/','apps/arcadia/','apps/asphodel/','apps/asmodeus/','apps/eden/','apps/avalon/','apps/chronos/','apps/mammon/']);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(CORE.map(p=>new Request(p,{cache:'reload'})));await Promise.allSettled(OPTIONAL.map(p=>c.add(new Request(p,{cache:'reload'}))));await self.skipWaiting();})()));
