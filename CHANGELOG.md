@@ -4,6 +4,7 @@ Recent baseline, verified from repository history. Full prior details remain in 
 
 | Release | Changes |
 |---|---|
+| v0.15.22 | Arcadia redesign with Today, Trackers and Year, scheduled check-ins, six measures and an offline shell entry. |
 | v0.15.21 | Asphodel botanical redesign; normal writing, year navigation, library search and mood filters, mobile Year tab. |
 | v0.15.20 | Apps directory derives Hosted/Connected status from routes; hosted app management. |
 | v0.15.19 | Asmodeus shared identity separated from visual looks; Discord imports appearance only. |
