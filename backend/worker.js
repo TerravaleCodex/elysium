@@ -24,6 +24,23 @@ export default{async fetch(request,env){
  const respond=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
  if(origin&&origin!==ORIGIN)return respond({error:"Forbidden origin"},403);
  if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600"}})}
+ // Owner-only shared preferred sleep window. No sleep logs or notes are stored here.
+ if(url.pathname==="/sleep/preference"&&["GET","POST"].includes(request.method)){
+  const status=await owner(request);if(status!==200)return respond({error:"Cerberus required"},status);
+  const key="private/sleep-preference/v1.json";
+  try{
+   const old=await env.VAULT.get(key),previous=old?await old.json():{revision:"",data:null};
+   if(request.method==="GET")return respond(previous);
+   const input=JSON.parse(new TextDecoder().decode(await readBounded(request,2048)));
+   if(input.revision!==previous.revision)return respond({error:"Sleep preference changed. Refresh first."},409);
+   const data=input.data;
+   const valid=v=>typeof v==="string"&&/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(v);
+   if(data!==null&&(!data||!valid(data.start)||!valid(data.end)||data.start===data.end))return respond({error:"Choose different valid times."},400);
+   const next={revision:crypto.randomUUID(),data:data===null?null:{start:data.start,end:data.end}};
+   const result=await env.VAULT.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:"*"}});
+   return result?respond(next):respond({error:"Sleep preference changed. Refresh first."},409);
+  }catch{return respond({error:"Sleep preference unavailable"},503)}
+ }
  // Private owner workspace, entirely separate from the public weekly feed.
  if(url.pathname==="/zion/private"&&["GET","POST"].includes(request.method)){
   const status=await owner(request);

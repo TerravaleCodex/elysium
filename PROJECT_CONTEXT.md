@@ -42,3 +42,5 @@ The owner-only /zion/private endpoint stores plans, creators and resources in pr
 
 ## Haruki public site
 The independent viewer entrypoint is `haruki/index.html`. Keep future About, Lore, Gallery, Credits, Socials and Business pages in this directory with public-only navigation. Never load the studio shell or private workspace here. Shared week and graphics helpers live in `haruki/week.js`. The Worker serves only a separate R2 schedule at /haruki/schedule. Owner-authorised weekly replacements use revision and conditional writes. Changes including withdrawals require republishing the London week.
+
+Chronos work and commute records respect booked leave dates and the day before the selected UK delivery bank holiday. Day and Clock show work/commute; Month, Week and Agenda omit them. Hypnos and Chronos share only the preferred sleep times through the owner-only, revision-checked /sleep/preference route. Actual sleep and dream logs stay in Hypnos.
