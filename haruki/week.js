@@ -18,6 +18,19 @@ const HK=(()=>{
    if(!r.ok)throw Error('Schedule unavailable');
    return r.json();
  }
+ function coverURL(value){
+   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
+ }
+ function coverImage(url){
+   return new Promise(resolve=>{
+     const img=new Image();
+     const timer=setTimeout(()=>finish(null),5000);
+     function finish(result){clearTimeout(timer);img.onload=img.onerror=null;resolve(result)}
+     img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
+     img.onload=()=>finish(img.naturalWidth&&img.naturalHeight?img:null);
+     img.onerror=()=>finish(null);img.src=url;
+   });
+ }
  async function poster(canvas,week,events,size,art){
    const [w,h]=size.split('x').map(Number),wide=w>h;
    const pic=new Image();pic.src='haruki/'+art+'.webp';await pic.decode();
@@ -74,17 +87,36 @@ const HK=(()=>{
    for(let i=0;i<7;i++){const d=add(week,i),items=events.filter(e=>uk(e.at)===d);for(const e of items.length?items:[null])rows.push({d,e})}
    const gap=(h-top-105)/rows.length;
    if(gap<51)throw Error('Too many sessions for this layout. Choose Story or reduce the number of entries.');
+   const covers=new Map();
+   await Promise.all([...new Set(rows.map(({e})=>coverURL(e?.art)).filter(Boolean))].map(async url=>covers.set(url,await coverImage(url))));
+   let skipped=0;
    rows.forEach(({d,e},i)=>{
      const yy=top+i*gap;
      c.fillStyle=i%2?"#201327bc":"#291d36df";c.beginPath();c.roundRect(54,yy,width,gap-8,13);c.fill();
+     const img=covers.get(coverURL(e?.art));
+     if(e?.art&&!img)skipped++;
+     if(img){
+       c.save();c.clip();
+       const right=54+width,banner=320,height=gap-8;
+       const scale=Math.max(banner/img.naturalWidth,height/img.naturalHeight);
+       const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+       c.beginPath();c.rect(right-banner,yy,banner,height);c.clip();
+       c.globalAlpha=.76;
+       c.drawImage(img,right-(banner+dw)/2,yy+(height-dh)*.36,dw,dh);
+       const shade=c.createLinearGradient(right-banner,0,right,0);
+       shade.addColorStop(0,'#261931');shade.addColorStop(.55,'#261931ad');shade.addColorStop(1,'#26193111');
+       c.globalAlpha=1;c.fillStyle=shade;c.fillRect(right-banner,yy,banner,height);c.restore();
+     }
+     const available=width-340-(img?155:0);
      text(fmt(d,{weekday:'short',day:'numeric'}).toUpperCase(),76,yy+gap*.56,'bold 26px monospace','#e0bce5',132);
      if(e)text(clock(e.at),235,yy+gap*.56,'bold 29px monospace','#fff',110);
      const label=e?((e.status==='Published'?'':e.status.toUpperCase()+' · ')+e.title):'—';
      const sub=e?[e.game,e.guest].filter(Boolean).join(' · '):'';
-     text(label+(gap<76&&sub?' / '+sub:''),370,yy+gap*(sub&&gap>=76?.43:.56),'bold 31px sans-serif',e?.status==='Cancelled'?'#ffaebc':'#fff',width-340);
-     if(gap>=76)text(sub,370,yy+gap*.78,'23px sans-serif','#d4c2de',width-340);
+     text(label+(gap<76&&sub?' / '+sub:''),370,yy+gap*(sub&&gap>=76?.43:.56),'bold 31px sans-serif',e?.status==='Cancelled'?'#ffaebc':'#fff',available);
+     if(gap>=76)text(sub,370,yy+gap*.78,'23px sans-serif','#d4c2de',available);
    });
    text('twitch.tv/Haruki_Kurosune_VT',56,h-44,'28px monospace');
+   return skipped;
  }
- return {api,uk,add,monday,fmt,clock,stamp,read,poster};
+ return {api,uk,add,monday,fmt,clock,stamp,read,poster,coverURL};
 })();

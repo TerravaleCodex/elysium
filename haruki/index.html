@@ -9,7 +9,7 @@ a:hover,button:hover{background:#50385e}header a{background:#e5ccef;color:#24172
 section{isolation:isolate;position:relative;overflow:hidden;border:1px solid #755779;margin:30px 0;border-radius:26px;padding:52px 38px;background:repeating-linear-gradient(45deg,#ffffff08 0 1px,transparent 1px 32px),repeating-linear-gradient(-45deg,#ffffff08 0 1px,transparent 1px 32px),linear-gradient(112deg,#261b37,#795781)}
 section img{position:absolute;height:103%;right:5%;bottom:-5%;max-width:40%;object-fit:contain;z-index:-1}
 small,footer{color:#d6bddd;font:13px/1.6 monospace}h1{font:italic clamp(44px,7vw,86px)/.97 Georgia;margin:20px 0;letter-spacing:-.04em}
-#count{max-width:56%;overflow-wrap:anywhere}nav{flex-wrap:wrap}h2{font:30px Georgia;margin:0}article{padding:20px 6px;border-top:1px solid #40324b;flex-wrap:wrap}article img{width:64px;height:80px;border-radius:10px;object-fit:cover}time{min-width:123px;color:#efc6ec}article div{flex:1;min-width:135px;overflow-wrap:anywhere}h3{font:24px Georgia;margin:4px 0}article div a{padding:0;background:none;border:none;text-decoration:underline}footer{margin-top:24px;flex-wrap:wrap}
+#count{max-width:56%;overflow-wrap:anywhere}nav{flex-wrap:wrap}h2{font:30px Georgia;margin:0}article{padding:20px 6px;border-top:1px solid #40324b;flex-wrap:wrap}article img{box-shadow:0 3px 12px #10091d66;border:1px solid #eacaf033;width:64px;height:80px;border-radius:10px;object-fit:cover}time{min-width:123px;color:#efc6ec}article div{flex:1;min-width:135px;overflow-wrap:anywhere}h3{font:24px Georgia;margin:4px 0}article div a{padding:0;background:none;border:none;text-decoration:underline}footer{margin-top:24px;flex-wrap:wrap}
 @media(max-width:620px){main{padding:16px}section{padding:24px 18px}section img{right:0;height:75%;bottom:-10%}header{font-size:17px}h2{font-size:24px}nav div{display:flex;gap:4px}time{width:100%}article>a{padding:9px}#count{font-size:14px}}
 </style>
 <main><header>☾ Haruki Kurosune <a href="https://www.twitch.tv/Haruki_Kurosune_VT">Twitch ↗</a></header>
@@ -17,7 +17,7 @@ small,footer{color:#d6bddd;font:13px/1.6 monospace}h1{font:italic clamp(44px,7vw
 <nav><h2 id="range"></h2><div><button id="prev" aria-label="Previous week">←</button> <button id="now">This week</button> <button id="next" aria-label="Next week">→</button></div></nav>
 <p><small id="zone"></small></p><div id="events" aria-live="polite">Loading schedule…</div>
 <footer>☾ Haruki Kurosune <button id="share">Copy schedule link</button></footer></main>
-<script src="week.js?v=1528"></script><script>
+<script src="week.js?v=1534"></script><script>
 const $=id=>document.getElementById(id),current=()=>HK.monday(HK.uk(Date.now()));
 let week=current(),feed;
 const safe=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
@@ -35,7 +35,7 @@ function draw(){
  for(const e of feed.weeks[week]||[]){
   const row=el(list,'article'),t=new Date(e.at);
   el(row,'time',t.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})).dateTime=e.at;
-  if(safe(e.art)){const img=el(row,'img');img.alt='';img.onerror=()=>img.remove();img.src=e.art}
+  if(HK.coverURL(e.art)){const img=el(row,'img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=e.art}
   const box=el(row,'div');el(box,'small',[e.status==='Published'?'':e.status,e.game].filter(Boolean).join(' · '));
   el(box,'h3',e.title);
   if(e.guest){const guest=el(box,safe(e.profile)?'a':'span','with '+e.guest);if(safe(e.profile))guest.href=e.profile}
