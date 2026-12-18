@@ -1,5 +1,11 @@
+import {landscape} from './landscape.js?v=1543';
 import {connect,$,esc,uid,day} from '../realm.js?v=1542';
 import {ownerToken} from '../sleep-schedule.js?v=1535';
+$('#art').innerHTML=landscape();
+const tones=['Juniper','Oxblood','Dusk','Indigo','Tobacco','Slate'];
+const tone=n=>tones.includes(n.tone)?n.tone:tones[[...n.id].reduce((a,b)=>a+b.charCodeAt(0),0)%tones.length];
+const count=(n,label)=>n+' '+label+(n===1?'':'s');
+const stamp=n=>new Date(n.updated).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const api='https://elysium-api.hu-cz-yeovil.workers.dev/mnemosyne/';
 async function call(path,body,name){
  const headers={Authorization:'Bearer '+await ownerToken()};
@@ -9,7 +15,7 @@ async function call(path,body,name){
  return r;
 }
 const transport=async(op,v)=>(await call('state',op==='realm_save'?JSON.stringify(v):undefined)).json();
-let s,save,tab='Notes',book='all',query='',deck=[],current=null,files=[],loading=false;
+let s,save,tab='Notes',book='all',query='',deck=[],current=null,files=[];
 const find=id=>s.notes.find(n=>n.id===id);
 const key=t=>t.trim().toLowerCase();
 const titled=t=>s.notes.find(n=>key(n.title)===key(t));
@@ -29,6 +35,7 @@ function nav(){
 }
 function render(){
  nav();current=null;
+ $('#summary').textContent=[count(s.books.length,'notebook'),count(s.notes.length,'note'),count(s.notes.reduce((a,n)=>a+n.cards.length,0),'card')].join('  ·  ');
  if(tab==='Files'){fileView();return}
  $('#body').innerHTML=`<aside><div class="line"><h2>Notebooks</h2><button data-book-add aria-label="New notebook">＋</button></div><div class="shelves">${[{id:'all',title:'All notes'},{id:'pins',title:'Pinned'},...books()].map(b=>`<button data-book="${esc(b.id)}" aria-pressed="${book===b.id}">${esc(b.title)} <small>${s.notes.filter(n=>b.id==='all'||(b.id==='pins'?n.pin:n.book===b.id)).length}</small></button>`).join('')}</div>
  ${s.books.some(b=>b.id===book)?'<button data-manage>Manage notebook</button>':''}</aside><section id="desk"></section>`;
@@ -38,7 +45,7 @@ function render(){
 }
 function wall(){
  const list=filtered().filter(n=>key([n.title,n.body,n.tags,bookName(n.book),...n.cards.flatMap(c=>[c.front,c.back])].join(' ')).includes(key(query))).sort((a,b)=>Number(b.pin)-Number(a.pin)||b.updated-a.updated);
- $('#wall').innerHTML=list.map(n=>`<button class="paper" data-open="${esc(n.id)}"><small>${n.pin?'★ · ':''}${esc(bookName(n.book))}</small><h3>${esc(n.title)}</h3><p>${esc(excerpt(n))}</p><small>${esc(n.tags)} ${n.cards.length?' · '+n.cards.length+' cards':''} ${n.files.length?' · '+n.files.length+' files':''}</small></button>`).join('')||`<div class="empty"><h2>${query?'No matching notes':'A blank page'}</h2><p>${query?'Try another search.':'Start a note, link it with [[another note]], or add a question to practise later.'}</p><button data-new>Create note</button></div>`;
+ $('#wall').innerHTML=list.map(n=>`<button class="paper" data-tone="${tone(n)}" data-open="${esc(n.id)}"><span class="ribbon" aria-label="${n.pin?'Pinned':''}">${n.pin?'★':''}</span><small>${esc(bookName(n.book))}</small><h3>${esc(n.title)}</h3><p>${esc(excerpt(n))}</p><small class="imprint">${stamp(n)} ${esc(n.tags)} ${n.cards.length?' · '+count(n.cards.length,'card'):''} ${n.files.length?' · '+count(n.files.length,'file'):''}</small></button>`).join('')||`<div class="empty"><div class="volumes" aria-hidden="true"><i></i><i></i><i></i></div><h2>${query?'No matching notes':'A blank page'}</h2><p>${query?'Try another search.':'Start a note, link it with [[another note]], or add a question to practise later.'}</p><button data-new>Create note</button></div>`;
 }
 function notebook(edit){
  const d=$('#ask'),b=edit?s.books.find(b=>b.id===book):null;
@@ -52,10 +59,11 @@ function notebook(edit){
  d.showModal();
 }
 function openNote(n){
- current=n;const d=$('#page');
+ current=n;const d=$('#page');d.dataset.tone=tone(n);
  d.innerHTML=`<div class="line"><button data-close>← Library</button><button data-pin>${n.pin?'★ Pinned':'☆ Pin'}</button><button data-md>Export .md</button></div>
  <input aria-label="Title" id="title" value="${esc(n.title)}">
  <div class="line"><select aria-label="Notebook" id="folder">${titles()}</select><input id="tags" aria-label="Tags" value="${esc(n.tags)}" placeholder="#tags"></div>
+ <div class="inks"><small>Cover</small>${tones.map(t=>`<button data-tone="${t}" aria-label="${t} cover" title="${t}" aria-pressed="${tone(n)===t}"></button>`).join('')}</div>
  <textarea id="text" aria-label="Note" placeholder="Write here. Use [[Title]] to link or create another note.">${esc(n.body)}</textarea>
  <div class="line"><small id="status" role="status"></small><button data-close class="primary">Done</button></div>
  <div id="links"></div>
@@ -102,7 +110,7 @@ function card(index){
 }
 function study(reveal=false){
  const active=deck[0];
- $('#desk').innerHTML=`<div class="study"><small>${deck.length} due · ${cards().length} cards</small>${active?`
+ $('#desk').innerHTML=`<div class="study" data-tone="${active?tone(active.n):'Indigo'}"><div class="ornament" aria-hidden="true">✧</div><small>${deck.length} due · ${count(cards().length,'card')}</small>${active?`
  <p>${esc(active.n.title)}</p><h2>${esc(active.c.front)}</h2>
  ${reveal?`<p>${esc(active.c.back)}</p><button data-grade="0">Again</button> <button class="primary" data-grade="1">Got it</button>`:'<button data-reveal>Reveal answer</button>'}`:'<h2>Nothing due</h2><p>Add cards inside a note or review your existing deck.</p>'}
  ${!active&&cards().length?'<button data-all>Review all</button>':''}</div>`;
@@ -116,7 +124,7 @@ async function fileView(parent=$('#body')){
  <p>PDF, images (JPG or PNG), TXT, CSV and Markdown · 10 MB each</p><input aria-label="Upload file" type="file" accept=".jpg,.jpeg,.png,.pdf,.txt,.csv,.md"><p role="status">Loading…</p><div class="docs"></div></section>`;
  const msg=parent.querySelector('[role=status]'),input=parent.querySelector('input'),docs=parent.querySelector('.docs');
  function draw(){
-  docs.innerHTML=files.map(f=>`<article><strong>${esc(f.name)}</strong><p>${Math.ceil(f.size/1024)} KB · ${esc(f.uploaded.slice(0,10))}</p>
+  docs.innerHTML=files.map(f=>`<article><span class="format">${esc(f.name.split('.').pop().slice(0,5))}</span><strong>${esc(f.name)}</strong><p>${Math.ceil(f.size/1024)} KB · ${esc(f.uploaded.slice(0,10))}</p>
   ${note?`<button data-file="${esc(f.id)}" ${note.files.some(x=>x.id===f.id)?'disabled':''}>Attach</button>`:`<button data-get="${esc(f.id)}">Download</button> <button data-trash="${esc(f.id)}">Delete</button>`}
   ${note?'':s.notes.filter(n=>n.files.some(x=>x.id===f.id)).map(n=>`<button data-open="${esc(n.id)}">↗ ${esc(n.title)}</button>`).join('')}</article>`).join('')||'<p>No files yet.</p>';
  }
@@ -160,6 +168,7 @@ document.addEventListener('click',async e=>{
  if('new' in d)newNote();
  if(d.open)openNote(find(d.open));
  if(d.link){const n=titled(d.link);if(n)openNote(n);else newNote(d.link,current.book)}
+ if(d.tone&&b.closest('.inks')){current.tone=d.tone;$('#page').dataset.tone=d.tone;document.querySelectorAll('.inks button').forEach(x=>x.setAttribute('aria-pressed',x===b));touch()}
  if('pin' in d){current.pin=!current.pin;b.textContent=current.pin?'★ Pinned':'☆ Pin';touch()}
  if('remove' in d&&confirm('Delete this note and its cards? Files stay in the library.')){
   s.notes=s.notes.filter(n=>n!==current);save();$('#page').close()

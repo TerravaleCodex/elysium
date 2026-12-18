@@ -4,6 +4,7 @@ Recent baseline, verified from repository history. Full prior details remain in 
 
 | Release | Changes |
 |---|---|
+| v0.15.43 | Mnemosyne illustrated dusk library, custom note covers, ruled editor, study cards and file folders. |
 | v0.15.42 | Mnemosyne private notebooks, links, flashcards and files. Owner-only R2 storage and revision checks. |
 | v0.15.41 | Eir health overview, quick entries, owner-only files and opt-in Chronos appointment times. |
 | v0.15.40 | Hypnos quick sleep entries, nap presets and sync status. |
