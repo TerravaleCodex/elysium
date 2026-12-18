@@ -31,7 +31,7 @@ const HK=(()=>{
      img.onerror=()=>finish(null);img.src=url;
    });
  }
- async function poster(canvas,week,events,size,art){
+ async function poster(canvas,week,events,size,art,source=url=>url){
    const [w,h]=size.split('x').map(Number),wide=w>h;
    const pic=new Image();pic.src='haruki/'+art+'.webp';await pic.decode();
    canvas.width=w;canvas.height=h;
@@ -88,7 +88,7 @@ const HK=(()=>{
    const gap=(h-top-105)/rows.length;
    if(gap<51)throw Error('Too many sessions for this layout. Choose Story or reduce the number of entries.');
    const covers=new Map();
-   await Promise.all([...new Set(rows.map(({e})=>coverURL(e?.art)).filter(Boolean))].map(async url=>covers.set(url,await coverImage(url))));
+   await Promise.all([...new Set(rows.map(({e})=>coverURL(e?.art)).filter(Boolean))].map(async url=>covers.set(url,await coverImage(await source(url)))));
    let skipped=0;
    rows.forEach(({d,e},i)=>{
      const yy=top+i*gap;

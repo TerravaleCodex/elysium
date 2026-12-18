@@ -223,10 +223,15 @@ body:has(.journal-layout) .a{max-width:none;width:min(1700px,100%);padding-inlin
 #zs .zgrid button.primary{background:#e4bee8}
 @media(max-width:600px){#zs .haru{height:136px;right:0}#zs .zhero{padding-bottom:125px}#zs .ztop strong{font-size:18px}#zs .ztabs{justify-content:center}}
 </style><style>
+#zs .zgames{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:16px}
+#zs .zgames .zcover{float:none;width:100%;height:auto;aspect-ratio:3/4;margin:0;object-fit:cover;border-radius:12px}
+#zs .zgames h3,#zedit .zgpick button{overflow-wrap:anywhere}
+#zedit .zgpick{display:flex;gap:8px;flex-wrap:wrap;max-height:215px;overflow:auto}
+#zedit .zgpick button{display:flex;align-items:center;text-align:left;max-width:100%}
 #zs .zcover,#zedit .zcover{float:left;width:52px;height:70px;object-fit:cover;margin:0 14px 5px 0;border-radius:8px;border:1px solid #eacaf033;box-shadow:0 3px 12px #10091d55}
 #zs .zsession,#zedit .zsample{display:flow-root;overflow-wrap:anywhere}
 #zedit .zsample .zcover{width:76px;height:100px}
-</style></head><body><div id="shell" class="shell"><div class="a"><header class="top"><span class="brand">elysium.</span><nav class="nav"><button data-page="Home">Home</button><button data-page="Applications">Apps</button><button data-page="Settings">Settings</button></nav><button class="avatar" data-page="Account" aria-label="Account">H</button></header><div class="hero"><h1 class="title">Haruki.</h1><span class="small">01 — 06 / Applications</span></div><div class="apps"><button class="app" data-app="0"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"></path></svg></span><span><strong>Avalon</strong><small>Reading Room</small></span><span class="arrow">↗</span></button><button class="app" data-app="1"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"></path></svg></span><span><strong>Eden</strong><small>Collections &amp; media</small></span><span class="arrow">↗</span></button><button class="app" data-app="2"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"></path></svg></span><span><strong>Asphodel</strong><small>Journal</small></span><span class="arrow">↗</span></button><button class="app" data-app="3"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"></path></svg></span><span><strong>Arcadia</strong><small>Daily life</small></span><span class="arrow">↗</span></button><button class="app" data-app="4"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"></path><circle cx="17" cy="4" r="2"></circle></svg></span><span><strong>Terravale</strong><small>Worldbuilding</small></span><span class="arrow">↗</span></button><button class="app" data-app="5"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 8-2 6-6 2 2-6 6-2Z"></path></svg></span><span><strong>Wayfinder</strong><small>Maps &amp; exploration</small></span><span class="arrow">↗</span></button></div><footer class="foot"><span>ELYSIUM / PRIVATE WORKSPACE</span><button data-page="Search">Search · Ctrl K</button></footer></div></div></div><dialog id="modal"><button class="close" data-act="close" aria-label="Close">✕</button><div id="modalbody"></div></dialog><script src="haruki/week.js?v=1534"></script><script>const apps=[['Avalon','Reading Room','<path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"/>'],['Eden','Collections & media','<path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"/>'],['Asphodel','Journal','<path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"/>'],['Arcadia','Daily life','<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>'],['Babylon','Terravale · live platform','<path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"/><circle cx="17" cy="4" r="2"/>'],['Styx','Wayfinder · maps & exploration','<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/>']];
+</style></head><body><div id="shell" class="shell"><div class="a"><header class="top"><span class="brand">elysium.</span><nav class="nav"><button data-page="Home">Home</button><button data-page="Applications">Apps</button><button data-page="Settings">Settings</button></nav><button class="avatar" data-page="Account" aria-label="Account">H</button></header><div class="hero"><h1 class="title">Haruki.</h1><span class="small">01 — 06 / Applications</span></div><div class="apps"><button class="app" data-app="0"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"></path></svg></span><span><strong>Avalon</strong><small>Reading Room</small></span><span class="arrow">↗</span></button><button class="app" data-app="1"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"></path></svg></span><span><strong>Eden</strong><small>Collections &amp; media</small></span><span class="arrow">↗</span></button><button class="app" data-app="2"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"></path></svg></span><span><strong>Asphodel</strong><small>Journal</small></span><span class="arrow">↗</span></button><button class="app" data-app="3"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"></path></svg></span><span><strong>Arcadia</strong><small>Daily life</small></span><span class="arrow">↗</span></button><button class="app" data-app="4"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"></path><circle cx="17" cy="4" r="2"></circle></svg></span><span><strong>Terravale</strong><small>Worldbuilding</small></span><span class="arrow">↗</span></button><button class="app" data-app="5"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 8-2 6-6 2 2-6 6-2Z"></path></svg></span><span><strong>Wayfinder</strong><small>Maps &amp; exploration</small></span><span class="arrow">↗</span></button></div><footer class="foot"><span>ELYSIUM / PRIVATE WORKSPACE</span><button data-page="Search">Search · Ctrl K</button></footer></div></div></div><dialog id="modal"><button class="close" data-act="close" aria-label="Close">✕</button><div id="modalbody"></div></dialog><script src="haruki/week.js?v=1535"></script><script>const apps=[['Avalon','Reading Room','<path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"/>'],['Eden','Collections & media','<path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"/>'],['Asphodel','Journal','<path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"/>'],['Arcadia','Daily life','<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>'],['Babylon','Terravale · live platform','<path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"/><circle cx="17" cy="4" r="2"/>'],['Styx','Wayfinder · maps & exploration','<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/>']];
 apps.push(['Paimon','Terravale · standalone Codex','<path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5"/>'],['Naberius','Name generator','<path d="M4 20 19 5M14 5h5v5M4 4h5M6 2v5"/>'],['Zion','Streaming & creator links','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>']);
 apps.push(['Chronos','The Timekeeper · calendar & reminders','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>'],['Mammon','The Treasury · personal & household finances','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M15 15h3"/>']);
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -731,7 +736,7 @@ const sysLaunch=launchProject;launchProject=function(n){if(hostedApps[n]&&(match
 apps.push(['Hypnos','Sleep & dreams','<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>'],['Eir','Personal health archive','<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="10"/>']);
 Object.assign(hostedApps,{Hypnos:'apps/hypnos/index.html',Eir:'apps/eir/index.html'});
 const zCloud=(()=>{
- const keys=['streamPlans','creators','streamLinks'],store='zion.owner.v1';
+ const keys=['streamPlans','creators','streamLinks','games'],store='zion.owner.v1';
  const snapshot=()=>Object.fromEntries(keys.map(k=>[k,structuredClone(db[k]||[])]));
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  let timer,busy=false,queued=false,status='Checking',base=null,retry=3000,dirty=false,blocked=false;
@@ -823,7 +828,7 @@ const zCloud=(()=>{
 })();
 
 const studio=(()=>{
-  const tabs=['Planner','Schedule','Creators','Social links','Publish'], kinds=['Idea','Stream','Collab','Event'];
+  const tabs=['Planner','Schedule','Creators','Social links','Publish','Games'], kinds=['Idea','Stream','Collab','Event'];
   const twitch={name:'Haruki_Kurosune_VT',url:'https://www.twitch.tv/Haruki_Kurosune_VT'};
   let filter='Open',day=today();
   const plans=()=>db.streamPlans||[];
@@ -835,9 +840,85 @@ const studio=(()=>{
   const when=p=>fmt(p.date)+(p.time?' · '+p.time:'');
   const sorted=()=>plans().filter(p=>p.date).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const wave=Array.from({length:92},(_,i)=>`<i style="height:${6+85*Math.abs(Math.sin(i*.155)*Math.cos(i*.78)*Math.sin(i*.055))}%"></i>`).join('');
+  const games=()=>db.games||[];
+  const coverRoot=CLOUD15+'/zion/covers/';
+  const coverCache=new Map();
+  async function imageSource(url){
+    if(!url.startsWith(coverRoot))return url;
+    if(!coverCache.has(url))coverCache.set(url,(async()=>{
+      const token=await cloudToken15();
+      const r=await fetch(url,{headers:{Authorization:'Bearer '+token},redirect:'error',cache:'no-store'});
+      if(!r.ok)throw Error('Cover unavailable');
+      return URL.createObjectURL(await r.blob());
+    })());
+    try{return await coverCache.get(url)}catch{coverCache.delete(url);return url}
+  }
+  customElements.define('zion-cover',class extends HTMLElement{
+    async connectedCallback(){
+      const img=new Image();img.className='zcover';img.referrerPolicy='no-referrer';img.alt='';
+      img.onerror=()=>this.remove();
+      img.src=await imageSource(this.dataset.url);this.replaceChildren(img);
+    }
+  });
+  async function uploadCover(file){
+    if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||file.size>16000000)throw Error('Choose a JPG, PNG, WebP or AVIF under 16 MB.');
+    const bitmap=await createImageBitmap(file);
+    const c=document.createElement('canvas'),scale=Math.min(1,640/bitmap.width,900/bitmap.height);
+    c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));
+    c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
+    const blob=await new Promise(ok=>c.toBlob(ok,'image/webp',.84));
+    if(!blob||blob.type!=='image/webp'||blob.size>512000)throw Error('Try a smaller cover in a browser supporting WebP.');
+    const r=await fetch(CLOUD15+'/zion/covers',{method:'POST',headers:{Authorization:'Bearer '+await cloudToken15(),'Content-Type':'image/webp'},body:blob});
+    const data=await r.json();
+    if(!r.ok||!data.id)throw Error(data.error||'Upload failed. Check Cerberus.');
+    const url=coverRoot+data.id;
+    coverCache.set(url,Promise.resolve(URL.createObjectURL(blob)));return url;
+  }
+  function library(){
+    return `<div class="zspread"><p>Choose a game when planning a stream. Covers go public only when you publish a week.</p>${btn('game','+ Add game','','primary')}</div>
+    <div class="zgames">${games().map((g,i)=>`<section class="zbox">${thumbnail(g.art)}<h3>${esc(g.name)}</h3><div class="zline">${btn('usegame','+ Stream',i)}${btn('game','Edit',i)}</div></section>`).join('')||'<p>Add a game and upload its cover to get started.</p>'}</div>`;
+  }
+  function gameEditor(i){
+    const g=i===''?null:games()[+i];
+    show(`<form id="zedit"><h2>${g?'Edit':'Add'} game</h2><label>Game name<input name="game" required maxlength="160" value="${esc(g?.name||'')}"></label>
+    <label>Cover image<input type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+    <div class="zsample">${thumbnail(g?.art)}</div><small>JPG, PNG, WebP or AVIF · up to 16 MB. Republish affected weeks to update live covers.</small>
+    <label><input type="checkbox" name="attach" style="width:auto"> Also apply to existing plans with this game name</label>
+    <div role="status"></div><div class="zline">${g?btn('removegame','Remove'):''}${btn('cancel','Cancel')}<button class="primary">Save game</button></div></form>`);
+    const f=$('#zedit'),file=f.querySelector('[type=file]'),msg=f.querySelector('[role=status]');
+    file.onchange=()=>{
+      const img=new Image();img.className='zcover';img.alt='New cover';
+      if(!file.files[0])return;
+      img.onload=img.onerror=()=>URL.revokeObjectURL(img.src);
+      img.src=URL.createObjectURL(file.files[0]);f.querySelector('.zsample').replaceChildren(img);
+    };
+    if(g)f.querySelector('[data-z=removegame]').onclick=()=>{
+      if(!confirm('Remove from library? Existing plans and published covers will stay intact.'))return;
+      db.games=games().filter(x=>x!==g);close();zCloud.changed();render();
+    };
+    f.onsubmit=async e=>{
+      e.preventDefault();e.stopPropagation();
+      const name=f.elements.game.value.trim();
+      if(!name||games().some(x=>x!==g&&x.name.toLowerCase()===name.toLowerCase()))return msg.textContent='Enter a unique game name.';
+      if(!file.files[0]&&!g)return msg.textContent='Select a cover image.';
+      if(f.dataset.busy)return;
+      f.dataset.busy='1';msg.textContent='Saving cover…';
+      try{
+        const art=file.files[0]?await uploadCover(file.files[0]):g.art;
+        if(!f.isConnected||!$('#modal').open)return;
+        if(g){
+          for(const p of plans())if(p.gameId===g.id||(!p.gameId&&p.game===g.name&&p.art===g.art))Object.assign(p,{game:name,art,gameId:g.id});
+          Object.assign(g,{name,art});
+        }else (db.games??=[]).push({id:uid(),name,art});
+        const saved=g||games().at(-1);
+        if(f.elements.attach.checked)for(const p of plans())if(p.game?.trim().toLowerCase()===name.toLowerCase())Object.assign(p,{game:name,art,gameId:saved.id});
+        close();zCloud.changed();render();
+      }catch(err){msg.textContent=err.message;delete f.dataset.busy}
+    };
+  }
   function thumbnail(value){
     const url=HK.coverURL(value);
-    return url?`<img class="zcover" src="${esc(url)}" referrerpolicy="no-referrer" alt="" onerror="this.remove()">`:'';
+    return url?`<zion-cover data-url="${esc(url)}"></zion-cover>`:'';
   }
   function row(p){
     const n=plans().indexOf(p),c=person(p);
@@ -885,7 +966,7 @@ const studio=(()=>{
   function publicFields(x){
     return `<fieldset><legend>Schedule visibility · UK time</legend>${states.map(s=>`<label><input type="radio" name="visibility" value="${s}" ${(x.visibility||'Private')===s?'checked':''}>${s}</label>`).join('')}</fieldset>
     <small>Private and Draft stay hidden. Other changes go live only after Publish week. Plans use London time.</small>
-    ${inputPublic('Public title','headline',x)}${inputPublic('Game or category','game',x)}${inputPublic('Game cover URL','art',x,'url')}<div class="zsample" aria-live="polite"></div>${inputPublic('Public guest name','guest',x)}${inputPublic('Guest profile URL','profile',x,'url')}`;
+    ${inputPublic('Public title','headline',x)}<fieldset><legend>Game library</legend><div class="zline zgpick">${games().map((g,i)=>btn('pickgame',thumbnail(g.art)+esc(g.name),i)).join('')||'<small>Upload reusable covers in Games.</small>'}</div></fieldset>${inputPublic('Game or category','game',x)}${inputPublic('Cover URL (optional override)','art',x,'url')}<div class="zsample" aria-live="polite"></div>${inputPublic('Public guest name','guest',x)}${inputPublic('Guest profile URL','profile',x,'url')}`;
   }
   function inputPublic(label,k,x,type='text'){return `<label>${label}<input name="${k}" type="${type}" maxlength="500" value="${esc(x[k])}"></label>`}
   const ready=()=>sorted().filter(p=>p.date>=week&&p.date<HK.add(week,7)&&states.slice(2).includes(p.visibility)).map(p=>({at:HK.stamp(p.date,p.time),title:p.headline,game:p.game,art:p.art,guest:p.guest,profile:p.profile,status:p.visibility}));
@@ -921,7 +1002,7 @@ const studio=(()=>{
     const f=$('#zedit'),a=f.querySelector('a');let generation=0;
     f.onchange=async()=>{const id=++generation,c=document.createElement('canvas');a.removeAttribute('href');
       const status=f.querySelector('[role=status]');status.textContent="Preparing graphic…";
-      try{const skipped=await HK.poster(c,target,events,f.elements.size.value,f.elements.art.value);if(id!==generation)return;
+      try{const skipped=await HK.poster(c,target,events,f.elements.size.value,f.elements.art.value,imageSource);if(id!==generation)return;
       status.textContent=skipped?skipped+' cover(s) omitted. Image unavailable or host blocks PNG export. Try another direct link.':'';
       c.style.width='100%';f.querySelector('canvas').replaceWith(c);a.href=c.toDataURL();a.textContent='Download PNG'}catch(e){if(id===generation){status.textContent=e.message;a.textContent=''}}};
     f.onchange();
@@ -929,7 +1010,7 @@ const studio=(()=>{
   function view(){
     const idx=tabs.indexOf(zionTab);
     return `<div id="zs"><div class="zspread ztop"><strong><i>☾</i> ZION</strong><div class="zline ztabs">${tabs.map((k,i)=>btn('tab',k,i,i===idx?'on':'')).join('')}</div><div class="zline"><button data-zsync aria-live="polite">Zion · Checking</button><button data-system-sync>Cloud</button>${btn('new','+ '+['New plan','New plan','Creator','Link','New plan'][idx],'','primary')}</div></div>
-    ${idx===0?planner():`<div class="zheading"><small>Haruki / Creator studio</small><h1>${tabs[idx]}</h1></div>${idx===4?publishing():idx===1?schedule():directory(idx===2)}`}</div>`;
+    ${idx===0?planner():`<div class="zheading"><small>Haruki / Creator studio</small><h1>${tabs[idx]}</h1></div>${idx===5?library():idx===4?publishing():idx===1?schedule():directory(idx===2)}`}</div>`;
   }
   function editor(type,item,seed={}){
     const plan=type==='streamPlans',creator=type==='creators',x=item||seed;
@@ -950,14 +1031,17 @@ const studio=(()=>{
         const url=HK.coverURL(input.value);
         box.textContent=!input.value?'Optional · Paste a direct HTTPS image link.':url?'Loading cover…':'Use a direct HTTPS image link.';
         if(!url)return;
-        timer=setTimeout(()=>{
+        timer=setTimeout(async()=>{
           if(!box.isConnected)return;
           const img=new Image();img.className='zcover';img.alt='Game cover';img.referrerPolicy='no-referrer';
           img.onload=()=>{if(box.contains(img))box.lastChild.textContent='Cover preview'};
           img.onerror=()=>{if(box.contains(img))box.textContent='Unable to load cover. Check the direct image link.'};
-          box.replaceChildren(img,'Loading cover…');img.src=url;
+          box.replaceChildren(img,'Loading cover…');img.src=await imageSource(url);
         },250);
       }
+      f.querySelectorAll('[data-z=pickgame]').forEach(b=>b.onclick=e=>{
+        e.stopPropagation();const g=games()[+b.dataset.v];f.elements.game.value=g.name;input.value=g.art;previewArt();
+      });
       input.oninput=previewArt;previewArt();
     }
     if(item)f.querySelector('[data-z=delete]').onclick=()=>{
@@ -972,6 +1056,7 @@ const studio=(()=>{
       if(!v[field])return alert('Enter a name or title.');
       if(v.url&&!safeURL(v.url))return alert('Use an HTTP or HTTPS address.');
       if(v.time&&!v.date)return alert('Choose a date for this time.');
+      if(plan)v.gameId=games().find(g=>g.name===v.game&&g.art===v.art)?.id||'';
       if(plan&&v.art&&!HK.coverURL(v.art))return alert("Use a direct HTTPS cover link.");
       if(plan&&states.slice(2).includes(v.visibility)){
         v.headline=v.headline.trim();
@@ -987,6 +1072,8 @@ const studio=(()=>{
     const b=e.target.closest('[data-z]');if(!b)return;
     const {z,v}=b.dataset,type=zionTab==='Creators'?'creators':zionTab==='Social links'?'streamLinks':'streamPlans';
     switch(z){
+      case 'game':return gameEditor(v);
+      case 'usegame':{const g=games()[+v];return editor('streamPlans',null,{kind:'Stream',game:g.name,art:g.art,gameId:g.id})}
       case 'week':week=HK.add(week,+v);break;
       case 'refresh':return refresh();
       case 'publish':return publish();

@@ -41,6 +41,30 @@ export default{async fetch(request,env){
    return result?respond(next):respond({error:"Sleep preference changed. Refresh first."},409);
   }catch{return respond({error:"Sleep preference unavailable"},503)}
  }
+ // Uploaded artwork is private until referenced by the live schedule.
+ if(url.pathname==="/zion/covers"&&request.method==="POST"){
+  const status=await owner(request);if(status!==200)return respond({error:"Reconnect Cerberus"},status);
+  let bytes;
+  try{bytes=await readBounded(request,512000)}catch{return respond({error:"Cover exceeds 500 KB"},413)}
+  const sig=new TextDecoder().decode(bytes.slice(0,16));
+  if(!sig.startsWith("RIFF")||!/^WEBPVP8[ LX]/.test(sig.slice(8)))return respond({error:"Invalid WebP"},400);
+  const id=crypto.randomUUID(),key="private/zion/covers/"+id;
+  if(!await fitsVault(env.VAULT,key,bytes.length))return respond({error:"Storage limit reached"},507);
+  await env.VAULT.put(key,bytes);
+  return respond({id});
+ }
+ if(request.method==="GET"&&url.pathname.startsWith("/zion/covers/")){
+  const id=url.pathname.slice("/zion/covers/".length);
+  if(!uuid.test(id))return respond({},404);
+  if(request.headers.has("Authorization")){
+   const status=await owner(request);if(status!==200)return respond({},status);
+  }else{
+   const feed=await env.VAULT.get("public/haruki/schedule-v1.json","json");
+   if(!Object.values(feed?.weeks||{}).some(list=>list.some(e=>e.art===url.origin+url.pathname)))return respond({},404);
+  }
+  const obj=await env.VAULT.get("private/zion/covers/"+id);
+  return obj?new Response(obj.body,{headers:{...headers,"Content-Type":"image/webp","Content-Security-Policy":"default-src 'none'"}}):respond({},404);
+ }
  // Private owner workspace, entirely separate from the public weekly feed.
  if(url.pathname==="/zion/private"&&["GET","POST"].includes(request.method)){
   const status=await owner(request);
@@ -53,8 +77,8 @@ export default{async fetch(request,env){
    const req=JSON.parse(new TextDecoder().decode(await readBounded(request,2000000)));
    if(req.revision!==snapshot.revision)return respond({error:"Revision changed"},409);
    const data={};
-   for(const k of ["streamPlans","creators","streamLinks"]){
-    const rows=req.data?.[k];
+   for(const k of ["streamPlans","creators","streamLinks","games"]){
+    const rows=k==="games"&&req.data?.games===undefined?snapshot.data?.games||[]:req.data?.[k];
     if(!Array.isArray(rows)||rows.some(x=>!x||typeof x.id!=="string"||!x.id)||new Set(rows.map(x=>x.id)).size!==rows.length)return respond({error:"Invalid records"},400);
     data[k]=rows;
    }

@@ -59,3 +59,5 @@ export function bindSleep(root,lastNight){
 }
 let started=false;
 export function startSleep(){if(started)return;started=true;void refreshSleep();window.addEventListener('focus',refreshSleep);window.addEventListener('online',refreshSleep);setInterval(()=>{if(!document.hidden)void refreshSleep()},30000)}
+
+export {token as ownerToken};
