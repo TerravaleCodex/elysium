@@ -137,18 +137,21 @@
    if(duplicate)draft.fav=false;
    ownIdentity=o?.identityMode==='look';wardTab='Dress';baseline=snapshot();notice='';render();window.scrollTo(0,0);
  }
+ function identityFields(t){
+   function entry(k,label,placeholder){
+     const value=safeText(t[k]),limit=limits[k]||bioLimit;
+     return `<label class="asm-inline-field"><span>${label}<span class="asm-count" data-asm-count="${k}">${String(t[k]||'').length}/${limit}</span></span>${k==='bio'? `<textarea name="bio" rows="4" placeholder="${placeholder}">${value}</textarea>`:`<input name="${k}" value="${value}" placeholder="${placeholder}" autocomplete="off">`}</label>`;
+   }
+   return `<div class="asm-profile-fields">${entry('display','Display name','Display name')}${entry('username','Username','username')}${entry('status','Custom status','Set a status…')}${entry('bio','About me','Write something about yourself…')}</div>`;
+ }
  function preview(o,editable=false){
    const t=editable?o:currentText(o), a=imgFor(o.avatar),b=imgFor(o.banner),d=imgFor(o.decoration);
    const initial=Array.from(t.display||'H')[0].toUpperCase();
-   function entry(k,label,placeholder){
-     const value=safeText(t[k]),limit=limits[k]||bioLimit;
-     return `<label class="asm-inline-field"><span>${label}<span class="asm-count" data-asm-count="${k}">${String(t[k]||'').length}/${limit}</span></span>${k==='bio'? `<textarea name="bio" rows="4" placeholder="${placeholder}">${value}</textarea>`:`<input name="${k}" value="${value}" placeholder="${placeholder}" autocomplete="off" ${k==='display'?'class="asm-display"':''}>`}</label>`;
-   }
    return `<div class="asm-profile ${editable?'asm-profile-edit':''}" style="--look-a:${color(o.color,'#bd99b0')};--look-b:${color(o.secondary,'#27262c')}">
     <div class="asm-banner">${img(b,'Profile banner')}</div><div class="asm-profile-body">
-    <div class="asm-avatar-wrap"><div class="asm-avatar">${a?img(a,'Profile picture'):safeText(initial)}</div>${d?`<div class="asm-decoration">${img(d)}</div>`:''}</div>
-    ${editable?`<div class="asm-profile-fields">${entry('display','Display name','Display name')}${entry('username','Username','username')}${entry('status','Status','Set a status…')}${entry('bio','About me','Write something about yourself…')}</div>`:
-     `<div class="asm-profile-text"><strong>${safeText(t.display||'Haruki')}</strong><span>${safeText(t.username||'')}</span>${t.status?`<p class="asm-status-text">${safeText(t.status)}</p>`:''}${t.bio?`<p class="asm-bio-text">${safeText(t.bio)}</p>`:''}</div>`}
+    <div class="asm-profile-top"><div class="asm-avatar-wrap"><div class="asm-avatar">${a?img(a,'Profile picture'):safeText(initial)}</div>${d?`<div class="asm-decoration">${img(d)}</div>`:''}</div>
+    <div class="asm-status-bubble" ${t.status?'':'hidden'}><span data-profile-status>${safeText(t.status)}</span></div></div>
+    <div class="asm-profile-text"><strong data-profile-display>${safeText(t.display||'Haruki')}</strong><span data-profile-username>${safeText(t.username||'')}</span><div class="asm-about" ${t.bio?'':'hidden'}><p class="asm-bio-text" data-profile-bio>${safeText(t.bio)}</p></div></div>
     </div></div>`;
  }
  function assetRow(k){
@@ -177,12 +180,15 @@
     </div>`;
  }
  function editor(){return `<form id="asm-editor" novalidate class="asm-editor"><div class="asm-preview-pane">
-    <div class="asm-pane-heading"><h2>Live preview</h2><span>EDIT TEXT HERE</span></div>
+    <div class="asm-pane-heading"><h2>Live preview</h2></div>
     ${preview(draft,true)}
+   </div><div class="asm-settings-pane">
+    <section class="asm-panel"><h2>Profile identity</h2>${identityFields(draft)}
     <div class="asm-identity"><div><strong>Identity</strong><small id="asm-identity-description">${ownIdentity?'Text saved only with this look.':'Text shared between looks using shared identity.'}</small></div>
       <div class="asm-segment"><button type="button" data-asm="identity" data-value="shared" aria-pressed="${!ownIdentity}">Shared</button><button type="button" data-asm="identity" data-value="look" aria-pressed="${ownIdentity}">Per look</button></div></div>
     <div class="asm-identity"><div><strong>Bio limit</strong><small>Character count</small></div><div class="asm-segment"><button type="button" data-asm="limit" data-value="190" aria-pressed="${bioLimit===190}">190</button><button type="button" data-asm="limit" data-value="300" aria-pressed="${bioLimit===300}">300</button></div></div>
-   </div><div class="asm-settings-pane">
+
+    </section>
     <section class="asm-panel"><h2>Look details</h2><label class="asm-field">Look name<input name="name" required maxlength="100" placeholder="Name this look" value="${safeText(draft.name)}"></label>
       <label class="asm-check"><input name="private" type="checkbox" ${draft.private?'checked':''}> Hide this look from the wardrobe</label></section>
     <section class="asm-panel"><h2>Profile theme</h2><div class="asm-colors">${colorField('color','Primary','#bd99b0')}${colorField('secondary','Secondary','#27262c')}</div><div class="asm-theme-sample"></div></section>
@@ -199,6 +205,7 @@
     ${edit?'<span class="asm-top-spacer"></span>':button('+ New look','new','','primary')}</header>
     <div class="asm-title-row"><div><h1>${edit?'Dressing room':'Your wardrobe'}</h1><p>${edit?'Build a profile, then save it as a look.':'Your saved profile looks, ready to revisit.'}</p></div><div class="asm-title-actions">${importButton()}${edit?'':button('Cloud & storage','cloud','','quiet')}</div></div>
     ${notice?`<p class="asm-notice" role="status">${safeText(notice)}</p>`:''}
+    <div class="asm-cloud-line"><span id="asm-cloud-status" role="status">${safeText(autoState||(pendingCloud()?'Cloud save pending':'Looks save locally and sync to cloud'))}</span><button type="button" class="asm-text-button" id="asm-cloud-retry" data-asm="cloud-retry" ${autoBusy||!pendingCloud()?'hidden':''}>Retry cloud save</button></div>
     ${edit?editor():collection()}</div>`;
  };
  function counts(){
@@ -210,6 +217,8 @@
    p.style.setProperty('--look-a',color(draft.color,'#bd99b0'));p.style.setProperty('--look-b',color(draft.secondary,'#27262c'));
    f.querySelector('.asm-theme-sample').style.background='linear-gradient(115deg,'+color(draft.color,'#bd99b0')+','+color(draft.secondary,'#27262c')+')';
    for(const k of ['color','secondary'])f.querySelector('[data-asm-color="'+k+'"]').textContent=draft[k].toUpperCase();
+   const display=p.querySelector('[data-profile-display]'),username=p.querySelector('[data-profile-username]'),status=p.querySelector('[data-profile-status]'),bio=p.querySelector('[data-profile-bio]');
+   display.textContent=draft.display||'Haruki';username.textContent=draft.username||'';status.textContent=draft.status||'';status.parentElement.hidden=!draft.status;bio.textContent=draft.bio||'';bio.parentElement.hidden=!draft.bio;
    if(!imgFor(draft.avatar))p.querySelector('.asm-avatar').textContent=Array.from(draft.display||'H')[0].toUpperCase();
  }
  function filterLooks(){
@@ -239,6 +248,27 @@
     <div id="asm-picker-grid" class="asm-picker-grid" data-image-kind="${k}"></div><div id="asm-picker-pages" class="asm-picker-pages"></div><div class="asm-picker-footer">${button('Upload new image','upload',k,'primary')}${button('Cancel','close-picker')}</div></div>`);
    pickerList();
  }
+ const AUTO_KEY='elysium.asmodeus.cloudPending';let autoBusy=false,autoState='',autoTimer=0,loadedCloudRevision=null;
+ function pendingCloud(){try{return JSON.parse(localStorage.getItem(AUTO_KEY)||'null')}catch{return null}}
+ function setPending(p){try{if(p)localStorage.setItem(AUTO_KEY,JSON.stringify(p));else localStorage.removeItem(AUTO_KEY)}catch{}}
+ function cloudStatus(t){autoState=t;const el=document.getElementById('asm-cloud-status');if(el)el.textContent=t;const retry=document.getElementById('asm-cloud-retry');if(retry)retry.hidden=autoBusy||!pendingCloud()}
+ function currentRevision(){return Number(localStorage.getItem('elysium.cloudRevision')||0)}
+ function scheduleCloud(){if(typeof localStorage.getItem!=='function')return;const old=pendingCloud();setPending({stamp:Date.now()+Math.random(),revision:old?.revision??loadedCloudRevision??currentRevision()});cloudStatus('Saved locally · cloud pending');clearTimeout(autoTimer);autoTimer=setTimeout(runAutoCloud,350)}
+ async function runAutoCloud(){
+   const marker=pendingCloud();if(!marker||autoBusy||typeof backupCloud15!=='function')return;
+   if(!navigator.onLine){cloudStatus('Saved locally · offline, cloud pending');return}
+   if(cloudBusy15){clearTimeout(autoTimer);autoTimer=setTimeout(runAutoCloud,2000);return}
+   if(currentRevision()!==marker.revision){cloudStatus('Saved locally · cloud changed; review Cloud & storage before retrying');return}
+   autoBusy=true;cloudStatus('Syncing saved looks…');
+   let result;
+   try{result=await backupCloud15({disabled:false,textContent:''},{quiet:true,expectedRevision:marker.revision,onProgress:t=>cloudStatus(t)})}catch(e){result={ok:false,error:e.message}}
+   autoBusy=false;
+   if(result?.ok){loadedCloudRevision=result.revision;const latest=pendingCloud();if(latest?.stamp===marker.stamp){setPending(null);cloudStatus('Saved to cloud')}else if(latest){setPending({...latest,revision:result.revision});cloudStatus('Newer changes pending');clearTimeout(autoTimer);autoTimer=setTimeout(runAutoCloud,350)}}
+   else cloudStatus('Saved locally · '+(result?.error==='CERBERUS_REQUIRED'?'reconnect through Cerberus':result?.error||'cloud sync failed')+' · retry available');
+ }
+ window.addEventListener('asmodeus-cloud-manual',e=>{loadedCloudRevision=currentRevision();if(e.detail?.clean){setPending(null);cloudStatus('Saved to cloud')}});
+ window.addEventListener('online',()=>void runAutoCloud());
+ window.addEventListener('asmodeus-ready',()=>{loadedCloudRevision=currentRevision();if(pendingCloud()){cloudStatus('Saved locally · cloud pending');void runAutoCloud()}},{once:true});
  function error(message){const el=document.getElementById('asm-error');if(el)el.textContent=message}
  async function storeLook(e){
    e.preventDefault();e.stopImmediatePropagation();if(saving)return;sync();
@@ -252,7 +282,7 @@
    // Keep legacy text data intact and save shared identity only on an explicit save.
    if(!ownIdentity)db.wardIdentity=ownText(draft);
    const i=oldOutfits.findIndex(o=>o.id===out.id);db.outfits=i<0?[...oldOutfits,out]:oldOutfits.map((o,j)=>j===i?out:o);
-   try{if(!save())throw Error('Local vault unavailable');await writeQueue;draft=out;baseline=snapshot();discardStaged();wardTab='Wardrobe';notice='Look saved on this device.';render();window.scrollTo(0,0)}
+   try{if(!save())throw Error('Local vault unavailable');await writeQueue;draft=out;baseline=snapshot();discardStaged();wardTab='Wardrobe';notice='Look saved.';scheduleCloud();render();window.scrollTo(0,0)}
    catch(err){db.outfits=oldOutfits;db.wardIdentity=oldIdentity;db.media=oldMedia;db.collections=oldCollections;error('Save failed: '+err.message+'. Your draft is still here.');submit.disabled=false;submit.textContent='Retry save'}
    finally{saving=false}
  }
@@ -283,8 +313,8 @@
     case 'back':if(wardTab==='Dress'&&leave()){discardStaged();wardTab='Wardrobe';notice='';render();window.scrollTo(0,0)}break;
     case 'edit':if(o&&leave())start(o);break;
     case 'duplicate':if(o&&leave())start(o,true);break;
-    case 'fav':if(o){o.fav=!o.fav;save();render()}break;
-    case 'delete':if(o&&confirm('Delete this saved look? Its Eden images will remain.')){db.outfits=db.outfits.filter(x=>x.id!==o.id);save();notice='Look deleted.';render()}break;
+    case 'fav':if(o){o.fav=!o.fav;if(save())writeQueue.then(scheduleCloud,()=>{});render()}break;
+    case 'delete':if(o&&confirm('Delete this saved look? Its Eden images will remain.')){db.outfits=db.outfits.filter(x=>x.id!==o.id);if(save())writeQueue.then(scheduleCloud,()=>{});notice='Look deleted.';render()}break;
     case 'filter':favOnly=!favOnly;render();break;
     case 'identity':if(ownIdentity!==(v==='look')){ownIdentity=v==='look';if(!ownIdentity)Object.assign(draft,ownText(shared()));render()}break;
     case 'limit':bioLimit=Number(v);try{localStorage.setItem('elysium.bioLimit',v)}catch{}render();break;
@@ -297,6 +327,7 @@
     case 'upload':if(v==='decoration'){close();document.getElementById('asm-decoration-file')?.click()}else uploadProfile(v);break;
     case 'eden':if(dirty()){error('Save or cancel your changes before leaving for Eden.')}else go('Eden');break;
     case 'cloud':sysPanel('sync');break;
+    case 'cloud-retry':void runAutoCloud();break;
     case 'discord-import':void discordImport();break;
     case 'cached-discord':void useCachedDiscord();break;
     case 'discord-reconnect':if(leave()){baseline=snapshot();location.assign(new URL('cerberus/?return=asmodeus',document.baseURI))}break;
@@ -307,3 +338,4 @@
  window.addEventListener('asmodeus-ready',()=>{if(new URLSearchParams(location.search).get('import')==='discord'){history.replaceState(null,'',location.pathname);void discordImport()}},{once:true});
  window.asmStudioReady=true;
 })();
+

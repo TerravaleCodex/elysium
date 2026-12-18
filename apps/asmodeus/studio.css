@@ -194,3 +194,22 @@ body:has(.asm-studio) dialog{--bg:#17131a;--ink:#eee9ed;--line:#443744;--panel:#
 .asm-discord-dialog>.asm-button{margin:0 6px 6px 0}
 .asm-notice{line-height:1.55;overflow-wrap:anywhere}
 @media(max-width:720px){.asm-title-row{flex-wrap:wrap}.asm-title-row>.asm-title-actions{width:100%;justify-content:flex-start}.asm-title-actions .asm-discord{flex:1}.asm-title-actions .asm-button{min-height:44px}}
+
+
+/* Read-only profile composition, with identity edits kept in the controls. */
+.asm-profile-top{display:flex;align-items:flex-start;gap:12px;min-height:38px;position:relative;margin-bottom:8px}
+.asm-profile-top .asm-avatar-wrap{flex:none;margin-bottom:0;z-index:1}
+.asm-status-bubble{position:relative;flex:1;margin-top:-30px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--look-b),#24232c 78%);border:1px solid #ffffff26;color:#f2ebf2;font-size:12px;line-height:1.4;min-width:0;overflow-wrap:anywhere;box-shadow:0 3px 12px #0004}
+.asm-status-bubble::before{content:"";position:absolute;left:-6px;top:18px;width:10px;height:10px;transform:rotate(45deg);background:inherit;border-left:1px solid #ffffff26;border-bottom:1px solid #ffffff26}
+.asm-status-bubble span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-wrap}
+.asm-profile-edit .asm-status-bubble{font-size:14px;margin-top:-32px}
+.asm-profile-text{min-height:100px;gap:3px}
+.asm-profile-text strong{font-size:21px}
+.asm-profile-edit .asm-profile-text strong{font-size:25px}
+.asm-about{margin-top:9px;border-top:1px solid #ffffff24;padding-top:9px}
+.asm-about .asm-bio-text{margin:0;border:0;padding:0;-webkit-line-clamp:6}
+.asm-profile-edit .asm-about .asm-bio-text{display:block;overflow:visible}
+.asm-panel .asm-inline-field input,.asm-panel .asm-inline-field textarea{background:#100e12;border-color:#443744;color:#eee9ed}
+.asm-panel .asm-inline-field>span{color:#b9aeb8}
+.asm-cloud-line{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#b9aeb8;font-size:12px;margin:0 0 14px;overflow-wrap:anywhere}
+.asm-cloud-line button{flex:none}
