@@ -1,0 +1,17 @@
+# Elysium — lightweight changelog
+
+Recent baseline, verified from repository history. Full prior details remain in Git.
+
+| Release | Changes |
+|---|---|
+| v0.15.21 | Asphodel botanical redesign; normal writing, year navigation, library search and mood filters, mobile Year tab. |
+| v0.15.20 | Apps directory derives Hosted/Connected status from routes; hosted app management. |
+| v0.15.19 | Asmodeus shared identity separated from visual looks; Discord imports appearance only. |
+| v0.15.18 | Profile composition and automatic cloud-save queue for saved wardrobe looks. |
+| v0.15.15–17 | Asmodeus wardrobe/editor redesign, startup fix, linked Discord import, responsive image picker. |
+| v0.15.9–14 | Eden capacity/upload safeguards, batched transfer, board metadata sync and touch layout; larger shell typography. |
+| v0.15.5–8 | Eden adaptive viewer, private boards and favourite controls, manual duplicate review. |
+
+2026-12-18: Initial lightweight repository documentation; no application/runtime changes.
+
+For older releases use Git history, and record future user-visible changes here at the time of implementation.
