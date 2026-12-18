@@ -4,6 +4,10 @@ Recent baseline, verified from repository history. Full prior details remain in 
 
 | Release | Changes |
 |---|---|
+| v0.15.41 | Eir health overview, quick entries, owner-only files and opt-in Chronos appointment times. |
+| v0.15.40 | Hypnos quick sleep entries, nap presets and sync status. |
+| v0.15.39 | Current lunar phase in Hypnos. |
+| v0.15.38 | Hypnos morning review, sleep history and tagged dreams. |
 | v0.15.37 | Mammon scheduled payments, confirmation, monthly instalments, streamlined salary estimates and expanded categories. |
 | v0.15.36 | Mammon quick entry, repeat purchases and undo. Phone, tablet and desktop layouts with three main sections. |
 | v0.15.35 | Zion game library and uploaded covers, private until published. Chronos links planned and published streams and fixes Week event wrapping. |
