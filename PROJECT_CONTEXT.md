@@ -8,7 +8,8 @@ Elysium is a personal application hub and installable web workspace. Each realm 
 - Live: https://terravalecodex.github.io/elysium/
 - `index.html`: hub, pinned applications, directory, settings, legacy shared workspace and route definitions.
 - `apps/<realm>/index.html`: hosted app entrypoints; some retain shared shell/storage code. Inspect the app's own entrypoint before modifying the root shell.
-- `sw.js`, `manifest.webmanifest`: offline shell, versioned caches and installation.
+- `sw.js`, `manifest.webmanifest`: shared offline shell, versioned caches and hub installation.
+- Each hosted realm has an independent manifest under `apps/<realm>/manifest.webmanifest`, a stable app ID, direct launch URL, a transparent favicon and square Apple/manifest icons. The shared Elysium scope retains the Cerberus and hub navigation flows; backend account access and local data boundaries are unchanged.
 - `backend/worker.js`, `wrangler.toml`: authenticated Cloudflare Worker/API and private R2 storage.
 - `cerberus/index.html`: Discord-linked authentication/reconnection.
 - `apps/avalon/account.js`, `apps/realm.js`: account and reusable realm helpers.

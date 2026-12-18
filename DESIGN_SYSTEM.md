@@ -7,6 +7,8 @@
 - Prefer ordinary visible tabs, grids and controls over expanding accordion menus. Avoid unnecessary decorative labels and duplicate headings.
 - Test touch target sizes, viewport overflow, long labels, empty states and keyboard focus.
 
+- Installed realms use distinct luminous, theme-coloured emblems on opaque full-bleed dark square icons; browsers use corresponding transparent favicons. The operating system applies icon masks and appearance effects.
+
 ## Realm direction
 - **Zion** — lunar lavender and Haruki illustrations, production queue, seven-day preview, calendar, creator directory and quick links.
 - **Arcadia** — dark green landscape, compact daily check-ins, tracker history strips and a shared Monday-first monthly calendar and compact annual dot grids. Keep missed, unrecorded and numeric zero distinct.
