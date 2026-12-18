@@ -56,3 +56,19 @@ dialog{width:min(460px,95vw);background:#191829}dialog::backdrop{background:#060
 #phase{display:block;margin:10px 0 0;color:#e1d8fd;font-size:13px}
 .sky button{margin-top:12px}
 @media(max-width:730px){#phase{font-size:12px;margin-top:6px}.sky button{margin-top:8px}}
+.modes,.presets{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.modes{margin-bottom:12px}
+.modes button,.presets button{flex:1;padding:7px;font-size:14px}
+.usual button{width:100%;color:var(--accent);background:#2b2442}
+#review .line button{font-size:13px}
+#review .primary{min-height:49px}
+#account{font-size:13px}
+@media(max-width:730px){
+ .review{order:-2}
+ .modes button,.presets button{font-size:12px;padding:6px 3px}
+ .modes button:nth-child(2){flex:1.35}
+ header>div{column-gap:6px}header h1{font-size:25px}
+ #account{padding:6px;font-size:12px}
+ #range{font-size:12px}
+}
+header.cloud-ok [role=status]{display:none!important}

@@ -10,7 +10,16 @@ const clock=x=>/^\d{2}:\d{2}$/.test(x.slice(11,16))?x.slice(11,16):'';
 const minutes=x=>Math.round((new Date(x.end)-new Date(x.start))/60000);
 const duration=m=>m>0?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':'—';
 const avg=a=>a.length?Math.round(a.reduce((n,m)=>n+m,0)/a.length):0;
-let pending=null;
+let pending=null,extra=false;
+const timeOf=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function napTimes(n){
+ const end=new Date(),start=new Date(+end-n*60000);
+ return {start:timeOf(start),end:timeOf(end)};
+}
+function shortcut(){
+ const pref=currentSleep();
+ return pref?`<button type="button" data-usual>Use preferred · ${pref.start} – ${pref.end}</button>`:'<button type="button" data-routine>Set preferred times</button>';
+}
 let s,save,tab=0,date=day(),editing=null,period=7,dirty=false,tag='',kind='Night';
 const nights=()=>s.sleep.filter(x=>x.kind==='Night');
 const goal=()=>Number(s.goal)||8;
@@ -30,28 +39,32 @@ function rhythm(){
  <small>By wake date · dashed line at ${goal()}h · naps excluded</small></section>`;
 }
 function morning(){
- const x=editing||(kind==='Night'?onDate(date)[0]:null),pref=currentSleep();
- const a=x?clock(x.start):kind==='Nap'?'13:00':pref?.start||'01:00',b=x?clock(x.end):kind==='Nap'?'13:30':pref?.end||'09:00';
+ const x=editing||(kind==='Night'&&!extra?onDate(date)[0]:null),pref=currentSleep(),nap=napTimes(30);
+ const a=x?clock(x.start):kind==='Nap'?nap.start:extra?'':pref?.start||'',b=x?clock(x.end):kind==='Nap'?nap.end:extra?'':pref?.end||'';
  const typical=['Sun','Mon','Tue','Wed','Thu'].includes(label(date,{weekday:'short'}))?'Work day':'Day off';
- const count=onDate(date).length;
+ const count=kind==='Night'?onDate(date).length:0;
  return `<div class="layout"><section class="review">
- <div class="line"><h2>${kind==='Nap'?'Record nap':'Morning review'}</h2><button data-routine>Routine</button></div>
+ <div class="line"><h2>${kind==='Nap'?'Record nap':extra?'New sleep':'Morning review'}</h2><button data-routine>Routine</button></div>
+ <div class="modes"><button aria-pressed="${kind==='Night'&&!extra}" data-night>${onDate(date).length?'Edit night':'Night'}</button><button data-new>+ New sleep</button><button aria-pressed="${kind==='Nap'}" data-nap>+ Nap</button></div>
  <form id="review">
+ ${kind==='Night'?'<div class="usual">'+shortcut()+'</div>':`<div class="presets"><small>Ending now</small>${[15,30,60,90].map(n=>`<button type="button" data-minutes="${n}">${n}m</button>`).join('')}</div>`}
  <label>Wake date<input type="date" required max="${day()}" id="wake" value="${date}"></label>
  <div class="sleep-times"><label>Fell asleep<input name="start" required type="time" value="${a}"></label><label>Woke up<input name="end" required type="time" value="${b}"></label></div>
- <small id="range"></small>
+ <div class="line"><small id="range"></small><button type="button" data-now>Woke up now</button></div>
+ <small role="alert"></small><button class="primary">${x?'Update':'Save'} ${kind==='Nap'?'nap':extra?'sleep':'night'}</button>
+ <small>Optional details</small>
  ${choices('Sleep quality','quality',['Poor','Fair','Good','Excellent'],x?.quality)}
  ${choices('Waking mood','mood',['Low','Flat','Calm','Bright'],x?.mood)}
  <div class="sleep-times"><label>Times awake<input name="interruptions" type="number" inputmode="numeric" min="0" max="999" placeholder="Optional" value="${esc(x?.interruptions)}"></label>
  <label>Wake day<select name="type">${['Work day','Day off'].map(t=>`<option ${(x?.type||typical)===t?'selected':''}>${t}</option>`).join('')}</select></label></div>
  <textarea aria-label="Sleep notes" name="note" rows="1" placeholder="Notes (optional)">${esc(x?.note)}</textarea>
- <small role="alert"></small><button class="primary">${x?'Update':'Save'} ${kind.toLowerCase()}</button>
+
  ${x?'<small>Already recorded · saving updates this entry.</small>':''}
  ${count>1?'<small>Multiple nights recorded. Select a session in History.</small>':''}
  </form></section>
  <aside><section class="sky"><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div><small>${label(date)} · ${x?'Recorded':'Preview'}</small><h2 id="span"></h2><p id="compare"></p><small id="phase"></small>
  <button data-routine>${pref?'Preferred · '+pref.start+' – '+pref.end:'Set preferred times'}</button></section>
- ${rhythm()}<div class="line"><button data-nap>+ Nap</button><button data-dream>+ Remember a dream</button></div></aside></div>`;
+ ${rhythm()}<div class="line"><button data-dream>+ Remember a dream</button></div></aside></div>`;
 }
 function session(f){
  const a=f.elements.start.value,b=f.elements.end.value;
@@ -59,6 +72,17 @@ function session(f){
 }
 function measure(f){
  const t=session(f),n=minutes(t),delta=n-goal()*60;
+ const pref=currentSleep();
+ const usual=pref&&f.elements.start.value===pref.start&&f.elements.end.value===pref.end;
+ const existing=editing||(!extra&&kind==='Night'&&onDate(date)[0]);
+ f.querySelector('.primary').textContent=existing?'Update '+kind.toLowerCase():kind==='Nap'?'Save nap':usual?'Save preferred hours':extra?'Save sleep':'Save night';
+ if(!f.elements.start.value||!f.elements.end.value){
+  $('#span').textContent='—';$('#compare').textContent='Enter sleep times';$('#range').textContent='Choose both times';return;
+ }
+ if(kind==='Nap'){
+  $('#span').textContent=duration(n);$('#compare').textContent='Nap · separate from nightly target';
+  $('#range').textContent=label(date)+' · '+duration(n);return;
+ }
  $('#span').textContent=duration(n);
  $('#compare').textContent=n>0?(delta?duration(Math.abs(delta))+(delta>0?' over':' under')+' target':'Target reached'):'Check your times';
  $('#range').textContent=label(t.start.slice(0,10))+' → '+label(date)+' · '+duration(n);
@@ -92,7 +116,7 @@ function render(){
   $('#wake').onchange=e=>{
    if(!e.target.value||e.target.value>day())return;
    const before=date;date=e.target.value;
-   if(editing||kind==='Nap'){measure(f);return}
+   if(editing||extra||kind==='Nap'){measure(f);return}
    if(!dirty||onDate(date).length||onDate(before).length){
     if(dirty&&!confirm('Change the wake date and discard unsaved changes?')){date=before;e.target.value=date;return}
     render();
@@ -100,7 +124,7 @@ function render(){
   };
 
  }
- f.oninput=e=>{if(e.target.id!=='wake')dirty=true;if(!tab)measure(f)};
+ f.oninput=e=>{if(e.target.id!=='wake')dirty=true;if(!tab){measure(f);$('.sky>small').textContent=label(date)+' · Preview'}};
  f.onsubmit=e=>{
   e.preventDefault();
   const v=Object.fromEntries(new FormData(f)),records=tab?s.dream:s.sleep;
@@ -110,8 +134,8 @@ function render(){
    const fail=msg=>f.querySelector('[role=alert]').textContent=msg;
    if(!(minutes(v)>0)||minutes(v)>1440)return fail('Check the start and wake times.');
    if(new Date(v.end)>new Date())return fail('Choose a wake time that has already passed.');
-   if(old&&kind==='Night'&&date!==old.end.slice(0,10)&&onDate(date).length)return fail('There is already a night recorded for this date.');
-   if(!old&&kind==='Night')old=onDate(date)[0];
+   
+   if(!old&&!extra&&kind==='Night')old=onDate(date)[0];
    if(records.some(x=>x!==old&&x.start<v.end&&v.start<x.end))return fail('This overlaps a saved session. Check History to edit it.');
   }else{
    v.tags=[...new Set(v.tags.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean))];tag='';
@@ -119,7 +143,7 @@ function render(){
   if(pending){alert('New records arrived from another device. Copy your unsaved notes and reload before saving.');return}
   if(old)Object.assign(old,v);else records.push({...v,id:uid()});
   save();dirty=false;editing=null;
-  if(kind==='Nap')tab=1;
+  if(kind==='Nap'||extra||onDate(date).length>1)tab=1;extra=false;
   kind='Night';render();
   $('#content').insertAdjacentHTML('afterbegin','<p class="saved" role="status">Entry saved · '+esc(v.date||date)+'</p>');
   window.scrollTo(0,0);
@@ -127,6 +151,12 @@ function render(){
 }
 $('#account').onclick=()=>$('#account-dialog').showModal();
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const syncLabel=()=>{
+ const msg=$('#sync').textContent;
+ document.querySelector('header').classList.toggle('cloud-ok',msg==='Synced privately');
+ $('#account').textContent=msg==='Synced privately'?'Cloud · Synced':msg==='Saving…'?'Cloud · Saving':msg.startsWith('Pending')?'Cloud · Pending':'Account';
+};
+new MutationObserver(syncLabel).observe($('#sync'),{childList:true,subtree:true,characterData:true});
 $('#goal').onsubmit=e=>{
  e.preventDefault();if(pending)return alert('Review changes from your other device first.');s.goal=Number(e.target.elements.goal.value);save();$('#prefs').close();
  if(dirty)measure($('#review'));else render();
@@ -134,6 +164,19 @@ $('#goal').onsubmit=e=>{
 $('#workspace').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
+ if('usual' in d||'minutes' in d||'now' in d){
+  const f=$('#review'),times='usual' in d?currentSleep():'minutes' in d?napTimes(+d.minutes):{end:timeOf(new Date())};
+  if(!times)return;
+  if(!('usual' in d)&&date!==day()){
+   if(!confirm('Use today as the wake date?'))return;
+   date=day();$('#wake').value=date;
+   f.elements.type.value=[5,6].includes(new Date().getDay())?'Day off':'Work day';
+   if(!editing&&kind==='Night'&&onDate(date).length)extra=true;
+  }
+  if(times.start)f.elements.start.value=times.start;
+  f.elements.end.value=times.end;dirty=true;measure(f);
+  $('.sky>small').textContent=label(date)+' · Preview';return;
+ }
  if('routine' in d){
   const root=document.createElement('div');root.id='shared';$('#shared').replaceWith(root);
   bindSleep(root,sorted().find(x=>x.kind==='Night'));$('#goal input').value=goal();$('#prefs').showModal();return;
@@ -144,9 +187,10 @@ $('#workspace').onclick=e=>{
  if(pending){s=pending.state;save=pending.persist;pending=null;editing=null;dirty=false;render();return}
  const list=tab===2?s.dream:s.sleep;
  if(d.remove&&!confirm('Remove this entry?'))return;
- editing=null;kind='Night';
+ editing=null;kind='Night';extra=false;
  if(d.tab!=null){tab=+d.tab;date=day();tag=''}
  else if(d.day){date=d.day;tab=0}
+ else if('new' in d){extra=true;tab=0}
  else if('nap' in d){tab=0;kind='Nap';date=day()}
  else if('dream' in d)tab=2;
  else if(d.tag!=null)tag=d.tag;
@@ -159,8 +203,8 @@ $('#workspace').onclick=e=>{
  }
  render();window.scrollTo(0,0);
 };
-onSleep(()=>{if(!s||tab!==0)return;if(!dirty&&!editing)render();else{
- const p=currentSleep();$('.sky button').textContent=p?'Preferred · '+p.start+' – '+p.end:'Set preferred times';
+onSleep(()=>{if(!s||tab!==0)return;if(!dirty&&!editing&&kind==='Night'&&!extra)render();else{
+ const p=currentSleep();if($('.usual'))$('.usual').innerHTML=shortcut();$('.sky button').textContent=p?'Preferred · '+p.start+' – '+p.end:'Set preferred times';
 }});
 connect('hypnos',{sleep:[],dream:[]},(state,persist)=>{
  state.sleep??=[];state.dream??=[];
