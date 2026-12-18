@@ -4,10 +4,10 @@
  const ID_KEYS=['display','username','status','bio'], ASSETS=['avatar','banner','decoration'];
  const LABELS={avatar:'Profile picture',banner:'Banner',decoration:'Decoration'};
  const limits={display:32,username:32,status:128};
- let baseline='', ownIdentity=false, favOnly=false, search='', pickerKind='', pickerGroup='', pickerQuery='', pickerPage=0, saving=false, notice='';
+ let baseline='', identityDraft=null, identityLimit=190, favOnly=false, search='', pickerKind='', pickerGroup='', pickerQuery='', pickerPage=0, saving=false, notice='';
  const shared=()=>ensureIdentity();
  const ownText=o=>Object.fromEntries(ID_KEYS.map(k=>[k,String(o?.[k]??shared()[k]??'')]));
- const currentText=o=>o?.identityMode==='look'?ownText(o):ownText(shared());
+ const currentText=()=>ownText(shared());
  const imgFor=id=>[...db.media,...stagedImages.values()].find(m=>m.id===id&&isMediaImage(m)&&(wardPrivate||!db.privateCollections.includes(m.collection)));
  const isPrivate=o=>!!o.private||ASSETS.some(k=>db.privateCollections.includes(db.media.find(m=>m.id===o[k])?.collection));
  const visible=o=>wardPrivate||!isPrivate(o);
@@ -92,8 +92,6 @@
    if(wardTab!=='Dress'){start();draft.name='Discord · '+today();render()}
    importDialog(result.fresh?'Downloading your current Discord images…':'Downloading your last saved Discord avatar…');
    const profile=result.profile,changed=[],failed=[],next={};
-   if(profile.display){next.display=profile.display;changed.push('display name')}
-   if(profile.username){next.username=profile.username;changed.push('username')}
    if(profile.color){next.color=profile.color;changed.push('accent colour')}
    await Promise.all(ASSETS.map(async k=>{if(!Object.hasOwn(profile,k))return;
      try{next[k]=(await stageDiscordAsset(k,profile[k],profile.display||profile.username||'Profile'))||'';changed.push(LABELS[k].toLowerCase())}
@@ -102,8 +100,8 @@
    if(!document.querySelector('#modal[open] #asm-discord-progress')){discardStaged(new Set(ASSETS.map(k=>draft[k])));return}
    close();
    sync();
-   Object.assign(draft,next);ownIdentity=true;
-   notice=(result.fresh?'Current Discord profile loaded: ':'Last sign-in identity loaded: ')+changed.join(', ')+'.'+(failed.length?' Could not download '+failed.join(', ')+'.':'')+' Bio, custom status and secondary theme colour are not provided by Discord’s profile API. Review the draft, then save.';
+   Object.assign(draft,next);
+   notice=(result.fresh?'Discord appearance loaded: ':'Last sign-in appearance loaded: ')+changed.join(', ')+'.'+(failed.length?' Could not download '+failed.join(', ')+'.':'')+' Your shared profile identity was not changed. Review the appearance, then save.';
    render();
  }
  async function discordImport(){
@@ -113,39 +111,40 @@
      const data=await linkedDiscord();
      if(!document.querySelector('#modal[open] #asm-discord-progress'))return;
      if(data.fresh)await applyDiscord(data);
-     else{cachedDiscord=data;importDialog('Your previous sign-in is available, but Discord did not return a live profile. Reconnect for current information, or import the last sign-in display name and avatar only.',button('Use last sign-in','cached-discord','','primary')+button('Reconnect','discord-reconnect'))}
+     else{cachedDiscord=data;importDialog('Your previous sign-in is available, but Discord did not return a live profile. Reconnect for current information, or import the last sign-in avatar only.',button('Use last sign-in','cached-discord','','primary')+button('Reconnect','discord-reconnect'))}
    }catch(err){if(document.querySelector('#modal[open] #asm-discord-progress'))importDialog(err.message,button('Retry','discord-import','','primary')+button('Reconnect through Cerberus','discord-reconnect'))}
    finally{importing=false}
  }
  async function useCachedDiscord(){if(importing||!cachedDiscord)return;importing=true;try{await applyDiscord(cachedDiscord)}finally{cachedDiscord=null;importing=false}}
  function importButton(){return '<button type="button" class="asm-button asm-discord" data-asm="discord-import"><span class="asm-discord-mark" aria-hidden="true">↻</span> Import from Discord</button>'}
 
- function snapshot(){return JSON.stringify([draft.name,draft.color,draft.secondary,draft.private,...ASSETS.map(k=>draft[k]||''),ownIdentity,...ID_KEYS.map(k=>draft[k]||'')])}
- function dirty(){return wardTab==='Dress'&&baseline!==snapshot()}
+ function snapshot(){return JSON.stringify([draft.name,draft.color,draft.secondary,draft.private,...ASSETS.map(k=>draft[k]||''),])}
+ function identitySnapshot(){return JSON.stringify([identityLimit,...ID_KEYS.map(k=>identityDraft?.[k]||'')])}
+ function dirty(){return wardTab==='Dress'?baseline!==snapshot():wardTab==='Identity'&&baseline!==identitySnapshot()}
  function sync(){
+   const identityForm=document.getElementById('asm-identity-form');if(identityForm){const fd=new FormData(identityForm);for(const k of ID_KEYS)if(fd.has(k))identityDraft[k]=String(fd.get(k));return}
    const f=document.getElementById('asm-editor');if(!f)return;
    const fd=new FormData(f);
-   for(const k of ['name','color','secondary',...ID_KEYS])if(fd.has(k))draft[k]=String(fd.get(k));
+   for(const k of ['name','color','secondary'])if(fd.has(k))draft[k]=String(fd.get(k));
    draft.private=f.elements.private.checked;
  }
  syncDraft=sync;
- function leave(){sync();return !dirty()||confirm('Discard unsaved changes to this look?')}
+ function leave(){sync();return !dirty()||confirm('Discard unsaved changes?')}
  function start(o=null,duplicate=false){
    discardStaged();
-   const text=currentText(o);
-   draft={...o,id:duplicate?'':o?.id||'',name:duplicate?(o.name||'Untitled')+' copy':o?.name||'',avatar:o?.avatar||'',banner:o?.banner||'',decoration:o?.decoration||'',color:color(o?.color,'#bd99b0'),secondary:color(o?.secondary,'#27262c'),private:!!o?.private,...text};
+   draft={...o,id:duplicate?'':o?.id||'',name:duplicate?(o.name||'Untitled')+' copy':o?.name||'',avatar:o?.avatar||'',banner:o?.banner||'',decoration:o?.decoration||'',color:color(o?.color,'#bd99b0'),secondary:color(o?.secondary,'#27262c'),private:!!o?.private};
    if(duplicate)draft.fav=false;
-   ownIdentity=o?.identityMode==='look';wardTab='Dress';baseline=snapshot();notice='';render();window.scrollTo(0,0);
+   wardTab='Dress';baseline=snapshot();notice='';render();window.scrollTo(0,0);
  }
  function identityFields(t){
    function entry(k,label,placeholder){
-     const value=safeText(t[k]),limit=limits[k]||bioLimit;
+     const value=safeText(t[k]),limit=limits[k]||identityLimit;
      return `<label class="asm-inline-field"><span>${label}<span class="asm-count" data-asm-count="${k}">${String(t[k]||'').length}/${limit}</span></span>${k==='bio'? `<textarea name="bio" rows="4" placeholder="${placeholder}">${value}</textarea>`:`<input name="${k}" value="${value}" placeholder="${placeholder}" autocomplete="off">`}</label>`;
    }
    return `<div class="asm-profile-fields">${entry('display','Display name','Display name')}${entry('username','Username','username')}${entry('status','Custom status','Set a status…')}${entry('bio','About me','Write something about yourself…')}</div>`;
  }
  function preview(o,editable=false){
-   const t=editable?o:currentText(o), a=imgFor(o.avatar),b=imgFor(o.banner),d=imgFor(o.decoration);
+   const t=currentText(), a=imgFor(o.avatar),b=imgFor(o.banner),d=imgFor(o.decoration);
    const initial=Array.from(t.display||'H')[0].toUpperCase();
    return `<div class="asm-profile ${editable?'asm-profile-edit':''}" style="--look-a:${color(o.color,'#bd99b0')};--look-b:${color(o.secondary,'#27262c')}">
     <div class="asm-banner">${img(b,'Profile banner')}</div><div class="asm-profile-body">
@@ -176,19 +175,13 @@
       <button type="button" class="asm-button ${favOnly?'selected':''}" data-asm="filter" aria-pressed="${favOnly}">♥ Favourites</button>
       <label class="asm-check"><input id="asm-private" type="checkbox" ${wardPrivate?'checked':''}> Show hidden looks</label>
       <span class="asm-library-count" id="asm-library-count"></span></div>
-      ${items.length?`<div class="asm-looks">${items.map(lookCard).join('')}</div><div class="asm-empty" id="asm-no-match" hidden>No matching looks.</div>`:`<div class="asm-empty"><h2>No looks yet</h2><p>Save an avatar, banner, colours and identity as your first look.</p>${button('+ Create a look','new','','primary')}</div>`}
+      ${items.length?`<div class="asm-looks">${items.map(lookCard).join('')}</div><div class="asm-empty" id="asm-no-match" hidden>No matching looks.</div>`:`<div class="asm-empty"><h2>No looks yet</h2><p>Save an avatar, banner and colours as your first look.</p>${button('+ Create a look','new','','primary')}</div>`}
     </div>`;
  }
  function editor(){return `<form id="asm-editor" novalidate class="asm-editor"><div class="asm-preview-pane">
     <div class="asm-pane-heading"><h2>Live preview</h2></div>
     ${preview(draft,true)}
    </div><div class="asm-settings-pane">
-    <section class="asm-panel"><h2>Profile identity</h2>${identityFields(draft)}
-    <div class="asm-identity"><div><strong>Identity</strong><small id="asm-identity-description">${ownIdentity?'Text saved only with this look.':'Text shared between looks using shared identity.'}</small></div>
-      <div class="asm-segment"><button type="button" data-asm="identity" data-value="shared" aria-pressed="${!ownIdentity}">Shared</button><button type="button" data-asm="identity" data-value="look" aria-pressed="${ownIdentity}">Per look</button></div></div>
-    <div class="asm-identity"><div><strong>Bio limit</strong><small>Character count</small></div><div class="asm-segment"><button type="button" data-asm="limit" data-value="190" aria-pressed="${bioLimit===190}">190</button><button type="button" data-asm="limit" data-value="300" aria-pressed="${bioLimit===300}">300</button></div></div>
-
-    </section>
     <section class="asm-panel"><h2>Look details</h2><label class="asm-field">Look name<input name="name" required maxlength="100" placeholder="Name this look" value="${safeText(draft.name)}"></label>
       <label class="asm-check"><input name="private" type="checkbox" ${draft.private?'checked':''}> Hide this look from the wardrobe</label></section>
     <section class="asm-panel"><h2>Profile theme</h2><div class="asm-colors">${colorField('color','Primary','#bd99b0')}${colorField('secondary','Secondary','#27262c')}</div><div class="asm-theme-sample"></div></section>
@@ -198,28 +191,42 @@
     <div class="asm-savebar"><span id="asm-draft-state" role="status">${dirty()?'Unsaved changes':draft.id?'Saved look':'New look'}</span><div>${button('Cancel','back','','quiet')}<button type="submit" class="asm-button primary" ${saving?'disabled':''}>${saving?'Saving…':draft.id?'Save changes':'Save look'}</button></div></div>
     <p id="asm-error" role="alert" class="asm-error"></p>
    </div></form>`}
+ function identityEditor(){return `<form id="asm-identity-form" class="asm-identity-editor" novalidate>
+   <section class="asm-panel"><h2>Shared profile</h2><p class="asm-note">Your name, username, status and bio are used across every look. They only change when you save here.</p>
+   ${identityFields(identityDraft)}
+   <div class="asm-identity"><div><strong>Bio limit</strong><small>Character count</small></div><div class="asm-segment"><button type="button" data-asm="limit" data-value="190" aria-pressed="${identityLimit===190}">190</button><button type="button" data-asm="limit" data-value="300" aria-pressed="${identityLimit===300}">300</button></div></div>
+   </section><div class="asm-savebar"><span id="asm-identity-state" role="status">${dirty()?'Unsaved changes':'Saved identity'}</span><div>${button('Cancel','back','','quiet')}<button type="submit" class="asm-button primary" ${saving?'disabled':''}>Save identity</button></div></div><p id="asm-error" class="asm-error" role="alert"></p></form>`;}
+ function openIdentity(){discardStaged();identityDraft=ownText(shared());identityLimit=bioLimit;wardTab='Identity';baseline=identitySnapshot();notice='';render();window.scrollTo(0,0)}
+ async function storeIdentity(e){
+   e.preventDefault();e.stopImmediatePropagation();if(saving)return;sync();
+   const over=ID_KEYS.find(k=>String(identityDraft[k]||'').length>(limits[k]||identityLimit));
+   if(over){error('Shorten the '+(over==='bio'?'bio':over)+' to its character limit.');e.target.elements[over].focus();return}
+   saving=true;const submit=e.target.querySelector('[type=submit]');submit.disabled=true;submit.textContent='Saving…';
+   const old=db.wardIdentity,oldLimit=bioLimit;
+   try{db.wardIdentity=ownText(identityDraft);bioLimit=identityLimit;try{localStorage.setItem('elysium.bioLimit',String(bioLimit))}catch{}if(!save())throw Error('Local vault unavailable');await writeQueue;baseline=identitySnapshot();notice='Identity updated across all looks.';scheduleCloud();saving=false;render()}
+   catch(err){db.wardIdentity=old;bioLimit=oldLimit;try{localStorage.setItem('elysium.bioLimit',String(oldLimit))}catch{}error('Save failed: '+err.message);submit.disabled=false;submit.textContent='Retry save'}
+   finally{saving=false}
+ }
  wardrobe=function(){
-   const edit=wardTab==='Dress';
+   const edit=wardTab==='Dress',ident=wardTab==='Identity';
    return head('Asmodeus','Profile wardrobe')+`<div class="asm-studio">
-    <header class="asm-mast"><div class="asm-wordmark">asmodeus<span>.</span></div><nav class="asm-nav" aria-label="Asmodeus views"><button type="button" data-asm="back" aria-current="${!edit?'page':'false'}">Wardrobe</button><button type="button" data-asm="dress" aria-current="${edit?'page':'false'}">Dressing room</button></nav>
-    ${edit?'<span class="asm-top-spacer"></span>':button('+ New look','new','','primary')}</header>
-    <div class="asm-title-row"><div><h1>${edit?'Dressing room':'Your wardrobe'}</h1><p>${edit?'Build a profile, then save it as a look.':'Your saved profile looks, ready to revisit.'}</p></div><div class="asm-title-actions">${importButton()}${edit?'':button('Cloud & storage','cloud','','quiet')}</div></div>
+    <header class="asm-mast"><div class="asm-wordmark">asmodeus<span>.</span></div><nav class="asm-nav" aria-label="Asmodeus views"><button type="button" data-asm="back" aria-current="${!edit&&!ident?'page':'false'}">Wardrobe</button><button type="button" data-asm="dress" aria-current="${edit?'page':'false'}">Dressing room</button><button type="button" data-asm="identity-page" aria-current="${ident?'page':'false'}">Identity</button></nav>
+    ${edit||ident?'<span class="asm-top-spacer"></span>':button('+ New look','new','','primary')}</header>
+    <div class="asm-title-row"><div><h1>${ident?'Profile identity':edit?'Dressing room':'Your wardrobe'}</h1><p>${ident?'Manage the shared text on every look.':edit?'Style your appearance, then save it as a look.':'Your saved profile looks, ready to revisit.'}</p></div><div class="asm-title-actions">${ident?'':importButton()}${edit?'':button('Cloud & storage','cloud','','quiet')}</div></div>
     ${notice?`<p class="asm-notice" role="status">${safeText(notice)}</p>`:''}
     <div class="asm-cloud-line"><span id="asm-cloud-status" role="status">${safeText(autoState||(pendingCloud()?'Cloud save pending':'Looks save locally and sync to cloud'))}</span><button type="button" class="asm-text-button" id="asm-cloud-retry" data-asm="cloud-retry" ${autoBusy||!pendingCloud()?'hidden':''}>Retry cloud save</button></div>
-    ${edit?editor():collection()}</div>`;
+    ${ident?identityEditor():edit?editor():collection()}</div>`;
  };
  function counts(){
-   const f=document.getElementById('asm-editor');if(!f)return;
-   sync();
-   for(const k of ID_KEYS){const n=String(draft[k]||'').length,l=limits[k]||bioLimit,el=f.querySelector('[data-asm-count="'+k+'"]');el.textContent=n+'/'+l;el.classList.toggle('over',n>l);f.elements[k].setAttribute('aria-invalid',String(n>l))}
+   const idf=document.getElementById('asm-identity-form');
+   if(idf){sync();for(const k of ID_KEYS){const n=String(identityDraft[k]||'').length,l=limits[k]||identityLimit,el=idf.querySelector('[data-asm-count="'+k+'"]');el.textContent=n+'/'+l;el.classList.toggle('over',n>l);idf.elements[k].setAttribute('aria-invalid',String(n>l))}idf.querySelector('#asm-identity-state').textContent=dirty()?'Unsaved changes':'Saved identity';return}
+   const f=document.getElementById('asm-editor');if(!f)return;sync();
    f.querySelector('#asm-draft-state').textContent=dirty()?'Unsaved changes':draft.id?'Saved look':'New look';
    const p=f.querySelector('.asm-profile');
    p.style.setProperty('--look-a',color(draft.color,'#bd99b0'));p.style.setProperty('--look-b',color(draft.secondary,'#27262c'));
    f.querySelector('.asm-theme-sample').style.background='linear-gradient(115deg,'+color(draft.color,'#bd99b0')+','+color(draft.secondary,'#27262c')+')';
    for(const k of ['color','secondary'])f.querySelector('[data-asm-color="'+k+'"]').textContent=draft[k].toUpperCase();
-   const display=p.querySelector('[data-profile-display]'),username=p.querySelector('[data-profile-username]'),status=p.querySelector('[data-profile-status]'),bio=p.querySelector('[data-profile-bio]');
-   display.textContent=draft.display||'Haruki';username.textContent=draft.username||'';status.textContent=draft.status||'';status.parentElement.hidden=!draft.status;bio.textContent=draft.bio||'';bio.parentElement.hidden=!draft.bio;
-   if(!imgFor(draft.avatar))p.querySelector('.asm-avatar').textContent=Array.from(draft.display||'H')[0].toUpperCase();
+
  }
  function filterLooks(){
    let n=0;const items=document.querySelectorAll('.asm-look');
@@ -273,23 +280,20 @@
  async function storeLook(e){
    e.preventDefault();e.stopImmediatePropagation();if(saving)return;sync();
    if(!draft.name.trim()){error('Give this look a name before saving.');e.target.elements.name.focus();return}
-   const over=ID_KEYS.find(k=>String(draft[k]||'').length>(limits[k]||bioLimit));if(over){error('Shorten the '+(over==='bio'?'bio':over)+' to its character limit.');e.target.elements[over].focus();return}
    saving=true;const submit=e.target.querySelector('[type=submit]');submit.disabled=true;submit.textContent='Saving…';
-   const oldOutfits=db.outfits,oldIdentity=db.wardIdentity,oldMedia=db.media,oldCollections=db.collections;
+   const oldOutfits=db.outfits,oldMedia=db.media,oldCollections=db.collections;
    const selectedStaged=ASSETS.map(k=>stagedImages.get(draft[k])).filter(Boolean);
    db.media=[...db.media,...selectedStaged.filter(m=>!db.media.some(x=>x.id===m.id))];db.collections=[...new Set([...db.collections,...selectedStaged.map(m=>m.collection)])];
-   const out={...draft,id:draft.id||uid(),name:draft.name.trim(),identityMode:ownIdentity?'look':'shared'};
-   // Keep legacy text data intact and save shared identity only on an explicit save.
-   if(!ownIdentity)db.wardIdentity=ownText(draft);
+   const out={...draft,id:draft.id||uid(),name:draft.name.trim(),identityMode:'shared'};
    const i=oldOutfits.findIndex(o=>o.id===out.id);db.outfits=i<0?[...oldOutfits,out]:oldOutfits.map((o,j)=>j===i?out:o);
    try{if(!save())throw Error('Local vault unavailable');await writeQueue;draft=out;baseline=snapshot();discardStaged();wardTab='Wardrobe';notice='Look saved.';scheduleCloud();render();window.scrollTo(0,0)}
-   catch(err){db.outfits=oldOutfits;db.wardIdentity=oldIdentity;db.media=oldMedia;db.collections=oldCollections;error('Save failed: '+err.message+'. Your draft is still here.');submit.disabled=false;submit.textContent='Retry save'}
+   catch(err){db.outfits=oldOutfits;db.media=oldMedia;db.collections=oldCollections;error('Save failed: '+err.message+'. Your draft is still here.');submit.disabled=false;submit.textContent='Retry save'}
    finally{saving=false}
  }
- window.addEventListener('submit',e=>{if(e.target.id==='asm-editor')void storeLook(e)},true);
+ window.addEventListener('submit',e=>{if(e.target.id==='asm-editor')void storeLook(e);else if(e.target.id==='asm-identity-form')void storeIdentity(e)},true);
  window.addEventListener('input',e=>{
    if(page!=='Asmodeus')return;
-   if(e.target.closest('#asm-editor'))counts();
+   if(e.target.closest('#asm-editor,#asm-identity-form'))counts();
    else if(e.target.id==='asm-search'){search=e.target.value;filterLooks()}
    else if(e.target.id==='asm-picker-search'){pickerQuery=e.target.value;pickerPage=0;pickerList()}
  },true);
@@ -304,20 +308,20 @@
  },true);
  window.addEventListener('click',e=>{
    if(page!=='Asmodeus')return;const b=e.target.closest('button');if(!b)return;
-   if(b.matches('.realm-exit')&&wardTab==='Dress'){if(saving||!leave()){e.preventDefault();e.stopImmediatePropagation()}else{baseline=snapshot()}return}
+   if(b.matches('.realm-exit')&&wardTab!=='Wardrobe'){if(saving||!leave()){e.preventDefault();e.stopImmediatePropagation()}else{baseline=wardTab==='Identity'?identitySnapshot():snapshot()}return}
    const action=b.dataset.asm;if(!action)return;e.preventDefault();e.stopImmediatePropagation();if(saving)return;
    const v=b.dataset.value||'',o=db.outfits.find(x=>x.id===v&&visible(x));sync();
    switch(action){
     case 'new':if(leave())start();break;
-    case 'dress':if(wardTab!=='Dress')start();break;
-    case 'back':if(wardTab==='Dress'&&leave()){discardStaged();wardTab='Wardrobe';notice='';render();window.scrollTo(0,0)}break;
+    case 'dress':if(wardTab!=='Dress'&&leave())start();break;
+    case 'identity-page':if(wardTab!=='Identity'&&leave())openIdentity();break;
+    case 'back':if(wardTab!=='Wardrobe'&&leave()){discardStaged();wardTab='Wardrobe';notice='';render();window.scrollTo(0,0)}break;
     case 'edit':if(o&&leave())start(o);break;
     case 'duplicate':if(o&&leave())start(o,true);break;
     case 'fav':if(o){o.fav=!o.fav;if(save())writeQueue.then(scheduleCloud,()=>{});render()}break;
     case 'delete':if(o&&confirm('Delete this saved look? Its Eden images will remain.')){db.outfits=db.outfits.filter(x=>x.id!==o.id);if(save())writeQueue.then(scheduleCloud,()=>{});notice='Look deleted.';render()}break;
     case 'filter':favOnly=!favOnly;render();break;
-    case 'identity':if(ownIdentity!==(v==='look')){ownIdentity=v==='look';if(!ownIdentity)Object.assign(draft,ownText(shared()));render()}break;
-    case 'limit':bioLimit=Number(v);try{localStorage.setItem('elysium.bioLimit',v)}catch{}render();break;
+    case 'limit':if(wardTab==='Identity'){identityLimit=Number(v);render()}break;
     case 'pick':openPicker(v);break;
     case 'group':pickerGroup=v;pickerPage=0;document.querySelectorAll('[data-asm="group"]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.value===v)));pickerList();break;
     case 'picker-page':pickerPage+=Number(v);pickerList();break;
@@ -330,7 +334,7 @@
     case 'cloud-retry':void runAutoCloud();break;
     case 'discord-import':void discordImport();break;
     case 'cached-discord':void useCachedDiscord();break;
-    case 'discord-reconnect':if(leave()){baseline=snapshot();location.assign(new URL('cerberus/?return=asmodeus',document.baseURI))}break;
+    case 'discord-reconnect':if(leave()){baseline=wardTab==='Identity'?identitySnapshot():snapshot();location.assign(new URL('cerberus/?return=asmodeus',document.baseURI))}break;
    }
  },true);
  window.addEventListener('beforeunload',e=>{if(page==='Asmodeus'&&dirty()){e.preventDefault();e.returnValue=''}});

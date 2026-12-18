@@ -213,3 +213,9 @@ body:has(.asm-studio) dialog{--bg:#17131a;--ink:#eee9ed;--line:#443744;--panel:#
 .asm-panel .asm-inline-field>span{color:#b9aeb8}
 .asm-cloud-line{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#b9aeb8;font-size:12px;margin:0 0 14px;overflow-wrap:anywhere}
 .asm-cloud-line button{flex:none}
+
+.asm-identity-editor{max-width:720px;margin:0 auto;display:grid;gap:15px}
+.asm-identity-editor .asm-note{margin:0 0 20px}
+.asm-identity-editor .asm-profile-fields{gap:16px}
+.asm-identity-editor .asm-inline-field textarea{min-height:180px}
+@media(max-width:620px){.asm-nav{gap:3px}.asm-nav button{padding:9px 7px;font-size:12px;white-space:normal}.asm-identity-editor .asm-savebar{bottom:calc(68px + env(safe-area-inset-bottom,0px))}}
