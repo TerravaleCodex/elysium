@@ -154,7 +154,7 @@
  function assetRow(k){
    const item=imgFor(draft[k]);
    return `<div class="asm-asset-row">
-      <div class="asm-asset-thumb ${k}">${img(item)||'<span>—</span>'}</div>
+      <div class="asm-asset-thumb" data-image-kind="${k}">${img(item)||'<span>—</span>'}</div>
       <div class="asm-asset-info"><strong>${LABELS[k]}</strong><small>${item?safeText(item.title||'Selected image'):draft[k]?'Unavailable or hidden':'Not selected'}</small></div>
       <div class="asm-asset-actions">${button('Choose','pick',k)}${button('Upload','upload',k)}${draft[k]?button('Clear','clear',k,'quiet'):''}</div>
     </div>`;
@@ -226,6 +226,7 @@
    const size=60,max=Math.max(0,Math.ceil(rows.length/size)-1);pickerPage=Math.min(max,pickerPage);
    const el=document.getElementById('asm-picker-grid');if(!el)return;
    el.innerHTML=rows.slice(pickerPage*size,(pickerPage+1)*size).map(m=>`<button type="button" class="asm-pick-tile ${m.id===draft[pickerKind]?'chosen':''}" data-asm="select-image" data-value="${safeText(m.id)}" aria-pressed="${m.id===draft[pickerKind]}">${img(m,m.title)}<span>${safeText(m.title||'Image')}</span></button>`).join('')||'<p class="asm-note">No matching images. Try another collection or upload an image.</p>';
+   el.scrollTop=0;
    document.getElementById('asm-picker-pages').innerHTML=`<span>${rows.length} images · Page ${pickerPage+1} of ${max+1}</span><button type="button" class="asm-button" data-asm="picker-page" data-value="-1" ${pickerPage===0?'disabled':''}>Previous</button><button type="button" class="asm-button" data-asm="picker-page" data-value="1" ${pickerPage>=max?'disabled':''}>Next</button>`;
  }
  function openPicker(k){
@@ -235,7 +236,7 @@
    show(`<div class="asm-picker"><h2>Choose ${LABELS[k].toLowerCase()}</h2><label class="asm-search"><input id="asm-picker-search" type="search" placeholder="Search Eden" aria-label="Search Eden images"></label>
     <div class="asm-picker-groups"><button type="button" data-asm="group" data-value="" aria-pressed="${!pickerGroup}">All images</button>${groups.map(g=>`<button type="button" data-asm="group" data-value="${safeText(g)}" aria-pressed="${pickerGroup===g}">${safeText(g)}</button>`).join('')}</div>
     <label class="asm-check"><input id="asm-picker-private" type="checkbox" ${wardPrivate?'checked':''}> Show hidden images</label>
-    <div id="asm-picker-grid" class="asm-picker-grid ${k}"></div><div id="asm-picker-pages" class="asm-picker-pages"></div><div class="asm-picker-footer">${button('Upload new image','upload',k,'primary')}${button('Cancel','close-picker')}</div></div>`);
+    <div id="asm-picker-grid" class="asm-picker-grid" data-image-kind="${k}"></div><div id="asm-picker-pages" class="asm-picker-pages"></div><div class="asm-picker-footer">${button('Upload new image','upload',k,'primary')}${button('Cancel','close-picker')}</div></div>`);
    pickerList();
  }
  function error(message){const el=document.getElementById('asm-error');if(el)el.textContent=message}
