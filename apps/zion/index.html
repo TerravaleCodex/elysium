@@ -211,7 +211,18 @@ body:has(.journal-layout) .a{max-width:none;width:min(1700px,100%);padding-inlin
  #zs .zgrid{gap:1px}
  #zedit .zpair{grid-template-columns:1fr}
 }
-</style></head><body><div id="shell" class="shell"><div class="a"><header class="top"><span class="brand">elysium.</span><nav class="nav"><button data-page="Home">Home</button><button data-page="Applications">Apps</button><button data-page="Settings">Settings</button></nav><button class="avatar" data-page="Account" aria-label="Account">H</button></header><div class="hero"><h1 class="title">Haruki.</h1><span class="small">01 — 06 / Applications</span></div><div class="apps"><button class="app" data-app="0"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"></path></svg></span><span><strong>Avalon</strong><small>Reading Room</small></span><span class="arrow">↗</span></button><button class="app" data-app="1"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"></path></svg></span><span><strong>Eden</strong><small>Collections &amp; media</small></span><span class="arrow">↗</span></button><button class="app" data-app="2"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"></path></svg></span><span><strong>Asphodel</strong><small>Journal</small></span><span class="arrow">↗</span></button><button class="app" data-app="3"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"></path></svg></span><span><strong>Arcadia</strong><small>Daily life</small></span><span class="arrow">↗</span></button><button class="app" data-app="4"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"></path><circle cx="17" cy="4" r="2"></circle></svg></span><span><strong>Terravale</strong><small>Worldbuilding</small></span><span class="arrow">↗</span></button><button class="app" data-app="5"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 8-2 6-6 2 2-6 6-2Z"></path></svg></span><span><strong>Wayfinder</strong><small>Maps &amp; exploration</small></span><span class="arrow">↗</span></button></div><footer class="foot"><span>ELYSIUM / PRIVATE WORKSPACE</span><button data-page="Search">Search · Ctrl K</button></footer></div></div></div><dialog id="modal"><button class="close" data-act="close" aria-label="Close">✕</button><div id="modalbody"></div></dialog><script>const apps=[['Avalon','Reading Room','<path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"/>'],['Eden','Collections & media','<path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"/>'],['Asphodel','Journal','<path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"/>'],['Arcadia','Daily life','<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>'],['Babylon','Terravale · live platform','<path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"/><circle cx="17" cy="4" r="2"/>'],['Styx','Wayfinder · maps & exploration','<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/>']];
+#zs,#modal:has(#zedit){--pop:#e4bee8;--soft:#beb1d0;--line:#41344f}
+#zs .zhero{background:radial-gradient(circle at 79% 50%,#a68ab4 0,#604674 22%,transparent 44%),repeating-linear-gradient(45deg,#ffffff06 0 1px,transparent 1px 29px),#2d213c}
+#zs .haru{position:absolute;right:6%;bottom:-6%;height:106%;max-width:38%;object-fit:contain;z-index:-1}
+#zs .zhero small,#zs .zheading small,#zs .tone1{color:#efd3f5}
+#zs h1,#zs h2{font-family:Georgia,serif;font-weight:400}
+#zs .ztop strong{font:26px Georgia;letter-spacing:.14em}
+#zs .pats{display:block;width:80px;margin:0 auto 12px}
+@media(prefers-reduced-motion:reduce){#zs .pats{display:none}}
+#zedit small,#zedit a{color:#e6c9ef}
+#zs .zgrid button.primary{background:#e4bee8}
+@media(max-width:600px){#zs .haru{height:136px;right:0}#zs .zhero{padding-bottom:125px}#zs .ztop strong{font-size:18px}#zs .ztabs{justify-content:center}}
+</style></head><body><div id="shell" class="shell"><div class="a"><header class="top"><span class="brand">elysium.</span><nav class="nav"><button data-page="Home">Home</button><button data-page="Applications">Apps</button><button data-page="Settings">Settings</button></nav><button class="avatar" data-page="Account" aria-label="Account">H</button></header><div class="hero"><h1 class="title">Haruki.</h1><span class="small">01 — 06 / Applications</span></div><div class="apps"><button class="app" data-app="0"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"></path></svg></span><span><strong>Avalon</strong><small>Reading Room</small></span><span class="arrow">↗</span></button><button class="app" data-app="1"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"></path></svg></span><span><strong>Eden</strong><small>Collections &amp; media</small></span><span class="arrow">↗</span></button><button class="app" data-app="2"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"></path></svg></span><span><strong>Asphodel</strong><small>Journal</small></span><span class="arrow">↗</span></button><button class="app" data-app="3"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"></path></svg></span><span><strong>Arcadia</strong><small>Daily life</small></span><span class="arrow">↗</span></button><button class="app" data-app="4"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"></path><circle cx="17" cy="4" r="2"></circle></svg></span><span><strong>Terravale</strong><small>Worldbuilding</small></span><span class="arrow">↗</span></button><button class="app" data-app="5"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 8-2 6-6 2 2-6 6-2Z"></path></svg></span><span><strong>Wayfinder</strong><small>Maps &amp; exploration</small></span><span class="arrow">↗</span></button></div><footer class="foot"><span>ELYSIUM / PRIVATE WORKSPACE</span><button data-page="Search">Search · Ctrl K</button></footer></div></div></div><dialog id="modal"><button class="close" data-act="close" aria-label="Close">✕</button><div id="modalbody"></div></dialog><script src="haruki/week.js?v=1527"></script><script>const apps=[['Avalon','Reading Room','<path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"/>'],['Eden','Collections & media','<path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"/>'],['Asphodel','Journal','<path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"/>'],['Arcadia','Daily life','<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>'],['Babylon','Terravale · live platform','<path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"/><circle cx="17" cy="4" r="2"/>'],['Styx','Wayfinder · maps & exploration','<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/>']];
 apps.push(['Paimon','Terravale · standalone Codex','<path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5"/>'],['Naberius','Name generator','<path d="M4 20 19 5M14 5h5v5M4 4h5M6 2v5"/>'],['Zion','Streaming & creator links','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>']);
 apps.push(['Chronos','The Timekeeper · calendar & reminders','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>'],['Mammon','The Treasury · personal & household finances','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M15 15h3"/>']);
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -716,7 +727,7 @@ const sysLaunch=launchProject;launchProject=function(n){if(hostedApps[n]&&(match
 apps.push(['Hypnos','Sleep & dreams','<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>'],['Eir','Personal health archive','<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="10"/>']);
 Object.assign(hostedApps,{Hypnos:'apps/hypnos/index.html',Eir:'apps/eir/index.html'});
 const studio=(()=>{
-  const tabs=['Planner','Schedule','Creators','Social links'], kinds=['Idea','Stream','Collab','Event'];
+  const tabs=['Planner','Schedule','Creators','Social links','Publish'], kinds=['Idea','Stream','Collab','Event'];
   const twitch={name:'Haruki_Kurosune_VT',url:'https://www.twitch.tv/Haruki_Kurosune_VT'};
   let filter='Open',day=today();
   const plans=()=>db.streamPlans||[];
@@ -730,20 +741,20 @@ const studio=(()=>{
   const wave=Array.from({length:92},(_,i)=>`<i style="height:${6+85*Math.abs(Math.sin(i*.155)*Math.cos(i*.78)*Math.sin(i*.055))}%"></i>`).join('');
   function row(p){
     const n=plans().indexOf(p),c=person(p);
-    return `<article class="zrow ${p.done?'finished':''}"><div><small><b class="tone${kinds.indexOf(p.kind)}">${esc(p.kind)}</b> · ${esc(when(p))}</small><h3>${esc(p.title)}</h3>${c?link(c):''}${p.note?`<p>${esc(p.note)}</p>`:''}</div>
+    return `<article class="zrow ${p.done?'finished':''}"><div><small><b class="tone${kinds.indexOf(p.kind)}">${esc(p.kind)}</b> · ${esc(p.visibility||"Private")} · ${esc(when(p))}</small><h3>${esc(p.title)}</h3>${c?link(c):''}${p.note?`<p>${esc(p.note)}</p>`:''}</div>
     <div class="zline">${btn('edit','Edit',n)}${btn('done',p.done?'Reopen':'✓ Done',n)}</div></article>`;
   }
   function planner(){
     const next=sorted().find(p=>!p.done&&p.date>=today()&&(!p.time||p.date>today()||p.time>=new Date().toTimeString().slice(0,5)));
     const items=plans().filter(p=>filter==='Done'?p.done:!p.done&&(filter==='Open'||(filter==='Scheduled'?p.date:!p.date)));
-    return `<section class="zhero"><div class="wave" aria-hidden="true">${wave}</div>
+    return `<section class="zhero"><img class="haru" src="haruki/haru.webp" alt="">
       <small>${next?'Next up  /  '+esc(next.kind):'Haruki  /  Creator studio'}</small>
       <h1>${next?esc(next.title):'What’s next?'}</h1>
       <p>${next?esc(when(next))+(person(next)?' · '+esc(person(next).name):''):'Save an idea or put your next stream on the calendar.'}</p>
       ${next?btn('edit','Edit plan',plans().indexOf(next)):btn('seed','+ Plan a stream','Stream')}</section>
       <div class="zcols"><section class="zbox"><div class="zspread"><h2>Production queue</h2><small>${items.length} / ${plans().length}</small></div>
       <div class="zline filters">${['Open','Undated','Scheduled','Done'].map(f=>btn('filter',f,f,filter===f?'on':'')).join('')}</div>
-      ${items.map(row).join('')||`<div class="zempty">${plans().length?'No plans in this view.':'Your first plan can start with just a title.'}<div class="zline">${kinds.map(k=>btn('seed','+ '+k,k)).join('')}</div></div>`}</section>
+      ${items.map(row).join('')||`<div class="zempty"><img class="pats" alt="" src="haruki/pats.gif">${plans().length?'No plans in this view.':'Your first plan can start with just a title.'}<div class="zline">${kinds.map(k=>btn('seed','+ '+k,k)).join('')}</div></div>`}</section>
       <aside><section class="zbox"><div class="zspread"><h2>Next 7 days</h2>${btn('tab','Schedule →',1)}</div>
       ${Array.from({length:7},(_,n)=>{
         const d=date(today());d.setDate(d.getDate()+n);const k=key(d),entries=sorted().filter(p=>!p.done&&p.date===k);
@@ -769,10 +780,54 @@ const studio=(()=>{
       ${list.map((x,i)=>`<section class="zbox"><div class="zspread"><small>${creator?'Creator':'Resource'}</small>${btn('edit','Edit',i)}</div><h3>${link(x)}</h3><p>${esc(x.note)}</p>${creator?btn('collab','+ Collab',i):''}</section>`).join('')}
       ${btn('new',creator?'+ Add creator':'+ Add link','','zadd')}</div>`;
   }
+  let week=HK.monday(HK.uk(Date.now())),feed=null,loading=false,problem='';
+  const states=['Private','Draft','Published','Cancelled','Rescheduled','Surprise'];
+  function publicFields(x){
+    return `<fieldset><legend>Schedule visibility · UK time</legend>${states.map(s=>`<label><input type="radio" name="visibility" value="${s}" ${(x.visibility||'Private')===s?'checked':''}>${s}</label>`).join('')}</fieldset>
+    <small>Private and Draft stay hidden. Other changes go live only after Publish week. Plans use London time.</small>
+    ${inputPublic('Public title','headline',x)}${inputPublic('Game or category','game',x)}${inputPublic('Game cover URL','art',x,'url')}${inputPublic('Public guest name','guest',x)}${inputPublic('Guest profile URL','profile',x,'url')}`;
+  }
+  function inputPublic(label,k,x,type='text'){return `<label>${label}<input name="${k}" type="${type}" maxlength="500" value="${esc(x[k])}"></label>`}
+  const ready=()=>sorted().filter(p=>p.date>=week&&p.date<HK.add(week,7)&&states.slice(2).includes(p.visibility)).map(p=>({at:HK.stamp(p.date,p.time),title:p.headline,game:p.game,art:p.art,guest:p.guest,profile:p.profile,status:p.visibility}));
+  async function refresh(){
+    if(loading)return;loading=true;
+    try{feed=await HK.read();problem=''}catch{problem='Could not load the live schedule.'}finally{loading=false;if(zionTab==='Publish'&&!$('#modal').open)render()}
+  }
+  function preview(events){
+    return events.map(e=>`<p><small>${esc(HK.uk(e.at))} · ${HK.clock(e.at)} UK · ${esc(e.status)}</small><br><b>${esc(e.title)}</b> ${esc(e.game)} ${esc(e.guest)} ${e.profile?link({name:'Profile',url:e.profile}):''} ${e.art?link({name:'Cover',url:e.art}):''}</p>`).join('')||'<p>No public sessions.</p>';
+  }
+  function publishing(){
+    if(!feed&&!problem&&!loading)queueMicrotask(refresh);
+    return `<div class="zspread"><div class="zline">${btn('week','←',-7)}<h2>${fmt(week)} – ${fmt(HK.add(week,6))}</h2>${btn('week','→',7)}</div><a href="haruki/" target="_blank" rel="noopener">Open public page ↗</a></div>
+    <p>Set visibility and a public title in Edit plan. Publishing replaces the entire UK week shown here, including removals.</p>
+    <div class="zcols"><section class="zbox"><h2>Ready to publish</h2>${preview(ready())}<div class="zline">${btn('publish','Publish week','','primary')}${btn('poster','Create graphic')}</div></section>
+    <section class="zbox"><h2>Live now</h2>${feed?preview(feed.weeks[week]||[]):'<p>'+esc(problem||'Loading…')+'</p>'}${btn('refresh','Refresh')}</section></div>`;
+  }
+  async function publish(){
+    if(!feed||loading)return alert('Refresh the live schedule first.');
+    const events=ready(),target=week,revision=feed.revision;
+    if(!confirm('Replace '+(feed.weeks[week]||[]).length+' live sessions with '+events.length+' sessions for '+fmt(week)+'?'))return;
+    loading=true;
+    try{
+      const token=await cloudToken15();
+      const r=await fetch(HK.api,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({week:target,events,revision})});
+      const data=await r.json();if(!r.ok)throw Error(data.error||'Publish failed');
+      feed=data;render();alert('Published '+fmt(target));
+    }catch(e){alert('Publication unconfirmed. Refresh before retrying. '+e.message)}finally{loading=false}
+  }
+  function graphic(){
+    const events=ready(),target=week;
+    show(`<form id="zedit"><h2>Weekly graphic</h2>${[['size','1920x1080','1080x1350','1080x1920'],['art','haru','portrait','full']].map(([k,...a])=>`<fieldset><legend>${k}</legend>${a.map((v,i)=>`<label><input type="radio" name="${k}" value="${v}" ${i?'':'checked'}>${v}</label>`).join('')}</fieldset>`).join('')}<canvas style="width:100%;height:auto"></canvas><a download="Haruki-${week}.png">Download PNG</a></form>`);
+    const f=$('#zedit'),a=f.querySelector('a');let generation=0;
+    f.onchange=async()=>{const id=++generation,c=document.createElement('canvas');a.removeAttribute('href');
+      try{await HK.poster(c,target,events,f.elements.size.value,f.elements.art.value);if(id!==generation)return;
+      c.style.width='100%';f.querySelector('canvas').replaceWith(c);a.href=c.toDataURL();a.textContent='Download PNG'}catch(e){a.textContent=e.message}};
+    f.onchange();
+  }
   function view(){
     const idx=tabs.indexOf(zionTab);
-    return `<div id="zs"><div class="zspread ztop"><strong><i>◩</i> ZION</strong><div class="zline ztabs">${tabs.map((k,i)=>btn('tab',k,i,i===idx?'on':'')).join('')}</div><div class="zline"><button data-system-sync>Cloud</button>${btn('new','+ '+['New plan','New plan','Creator','Link'][idx],'','primary')}</div></div>
-    ${idx===0?planner():`<div class="zheading"><small>Haruki / Creator studio</small><h1>${tabs[idx]}</h1></div>${idx===1?schedule():directory(idx===2)}`}</div>`;
+    return `<div id="zs"><div class="zspread ztop"><strong><i>☾</i> ZION</strong><div class="zline ztabs">${tabs.map((k,i)=>btn('tab',k,i,i===idx?'on':'')).join('')}</div><div class="zline"><button data-system-sync>Cloud</button>${btn('new','+ '+['New plan','New plan','Creator','Link','New plan'][idx],'','primary')}</div></div>
+    ${idx===0?planner():`<div class="zheading"><small>Haruki / Creator studio</small><h1>${tabs[idx]}</h1></div>${idx===4?publishing():idx===1?schedule():directory(idx===2)}`}</div>`;
   }
   function editor(type,item,seed={}){
     const plan=type==='streamPlans',creator=type==='creators',x=item||seed;
@@ -783,7 +838,7 @@ const studio=(()=>{
       <fieldset><legend>Creator</legend>${[{id:'',name:'Solo'},...db.creators].map(c=>`<label><input type="radio" name="creator" value="${esc(c.id)}" ${c.id===(x.creator||'')?'checked':''}>${esc(c.name)}</label>`).join('')}</fieldset>`
       :input(creator?'Name':'Label','name','text','required')+input(creator?'Profile URL (optional)':'URL','url','url',creator?'':'required')}
       ${plan||creator?`<label>Notes<textarea name="note" rows="4">${esc(x.note)}</textarea></label>`:''}
-      <div class="zline">${item?btn('delete','Delete'):''}${btn('cancel','Cancel')}<button class="primary">Save</button></div></form>`);
+      ${plan?publicFields(x):""}<div class="zline">${item?btn('delete','Delete'):''}${btn('cancel','Cancel')}<button class="primary">Save</button></div></form>`);
     const f=$('#zedit');
     if(item)f.querySelector('[data-z=delete]').onclick=()=>{
       if(!confirm(creator?'Remove this creator? Linked plans will become solo plans.':'Delete this item?'))return;
@@ -797,6 +852,11 @@ const studio=(()=>{
       if(!v[field])return alert('Enter a name or title.');
       if(v.url&&!safeURL(v.url))return alert('Use an HTTP or HTTPS address.');
       if(v.time&&!v.date)return alert('Choose a date for this time.');
+      if(plan&&states.slice(2).includes(v.visibility)){
+        v.headline=v.headline.trim();
+        if(!v.headline||!HK.stamp(v.date,v.time))return alert('Enter a public title and valid UK date and time.');
+        if([v.profile,v.art].some(u=>u&&(!safeURL(u)||!u.startsWith('https://'))))return alert('Public URLs must use HTTPS.');
+      }
       if(item)Object.assign(item,v);else (db[type]??=[]).push({id:uid(),...(plan?{done:false}:{}),...v});
       if(plan){if(v.date)day=v.date;if(!item||!item.done)filter='Open'}
       close();save();render();
@@ -806,12 +866,16 @@ const studio=(()=>{
     const b=e.target.closest('[data-z]');if(!b)return;
     const {z,v}=b.dataset,type=zionTab==='Creators'?'creators':zionTab==='Social links'?'streamLinks':'streamPlans';
     switch(z){
+      case 'week':week=HK.add(week,+v);break;
+      case 'refresh':return refresh();
+      case 'publish':return publish();
+      case 'poster':return graphic();
       case 'cancel':return close();
       case 'delete':return;
       case 'new':case 'edit':case 'seed':return editor(type,z==='edit'?db[type][+v]:null,{kind:v||'Idea',date:zionTab==='Schedule'?day:''});
       case 'collab':return editor('streamPlans',null,{kind:'Collab',creator:db.creators[+v].id});
       case 'done':plans()[+v].done=!plans()[+v].done;save();break;
-      case 'tab':zionTab=tabs[+v];window.scrollTo(0,0);break;
+      case 'tab':zionTab=tabs[+v];if(+v===4){week=HK.monday(day);problem="";feed=null}window.scrollTo(0,0);break;
       case 'filter':filter=v;break;
       case 'day':day=v;zionTab='Schedule';break;
       case 'prev':case 'next':{const d=date(day);d.setMonth(d.getMonth()+(z==='prev'?-1:1),1);day=key(d);break}

@@ -24,6 +24,37 @@ export default{async fetch(request,env){
  const respond=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
  if(origin&&origin!==ORIGIN)return respond({error:"Forbidden origin"},403);
  if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600"}})}
+ if(url.pathname==="/haruki/schedule"&&["GET","POST"].includes(request.method)){
+  const key="public/haruki/schedule-v1.json";
+  if(request.method==="POST"){
+   const status=await owner(request);if(status!==200)return respond({error:"Reconnect Cerberus"},status);
+  }
+  try{
+   const old=await env.VAULT.get(key);
+   const feed=old?await old.json():{revision:"",weeks:{}};
+   if(request.method==="GET")return respond(feed);
+   const body=JSON.parse(new TextDecoder().decode(await readBounded(request,64000)));
+   if(body.revision!==feed.revision)return respond({error:"Schedule changed. Refresh before publishing."},409);
+   const {week,events}=body;
+   if(!/^20\d\d-\d\d-\d\d$/.test(week)||new Date(week).getUTCDay()!==1||!Array.isArray(events)||events.length>70)return respond({error:"Invalid week"},400);
+   const clean=events.map(e=>{
+    const event={};
+    for(const field of ["title","game","guest","profile","art","status","at"]){
+     const v=e[field]??"";
+     if(typeof v!=="string"||v.length>500)throw Error();
+     event[field]=v.trim();
+    }
+    for(const u of [event.profile,event.art])if(u&&new URL(u).protocol!=="https:")throw Error();
+    const stamp=new Date(event.at),local=stamp.toLocaleDateString("sv-SE",{timeZone:"Europe/London"});
+    if(!event.title||stamp.toISOString()!==event.at||!(Date.parse(local)>=Date.parse(week)&&Date.parse(local)<Date.parse(week)+604800000)||!["Published","Cancelled","Rescheduled","Surprise"].includes(event.status))throw Error();
+    return event;
+   });
+   if(clean.length)feed.weeks[week]=clean;else delete feed.weeks[week];
+   feed.revision=crypto.randomUUID();
+   const written=await env.VAULT.put(key,JSON.stringify(feed),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:"*"}});
+   return written?respond(feed):respond({error:"Schedule changed. Refresh first."},409);
+  }catch{return respond({error:"Schedule unavailable or invalid event details"},400)}
+ }
  if(request.method==="GET"&&["/","/health"].includes(url.pathname)){let storage="unavailable";try{if(env.VAULT){await env.VAULT.list({limit:1});storage="connected"}}catch{}return respond({service:"elysium-api",mode:"owner-sync",storage,authentication:"owner-verification",trustedDevices:true,sync:true,manualBackup:true},storage==="connected"?200:503)}
  if(url.pathname==="/session"&&request.method==="GET"){const status=await owner(request);return respond({authorized:status===200},status)}
  // Narrow device API; the database validates the credential again for every operation.

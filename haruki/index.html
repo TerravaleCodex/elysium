@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Haruki Kurosune · Stream schedule</title>
+<meta property="og:title" content="Haruki Kurosune ✦ Stream schedule"><meta property="og:image" content="https://terravalecodex.github.io/elysium/haruki/haru.webp">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#382544,transparent 630px),#120f1b;color:#f8effa;font:16px/1.5 system-ui}
+main{max-width:1020px;margin:auto;padding:24px}header,nav,article,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font:22px Georgia;letter-spacing:.04em}a,button{display:inline-block;text-decoration:none;color:#efd5fa;background:#30253e;border:1px solid #594267;padding:11px 16px;border-radius:24px;font:14px system-ui;cursor:pointer}
+a:hover,button:hover{background:#50385e}header a{background:#e5ccef;color:#24172e}header a:hover{color:white}
+section{isolation:isolate;position:relative;overflow:hidden;border:1px solid #755779;margin:30px 0;border-radius:26px;padding:52px 38px;background:repeating-linear-gradient(45deg,#ffffff08 0 1px,transparent 1px 32px),repeating-linear-gradient(-45deg,#ffffff08 0 1px,transparent 1px 32px),linear-gradient(112deg,#261b37,#795781)}
+section img{position:absolute;height:103%;right:5%;bottom:-5%;max-width:40%;object-fit:contain;z-index:-1}
+small,footer{color:#d6bddd;font:13px/1.6 monospace}h1{font:italic clamp(44px,7vw,86px)/.97 Georgia;margin:20px 0;letter-spacing:-.04em}
+#count{max-width:56%;overflow-wrap:anywhere}nav{flex-wrap:wrap}h2{font:30px Georgia;margin:0}article{padding:20px 6px;border-top:1px solid #40324b;flex-wrap:wrap}article img{width:64px;height:80px;border-radius:10px;object-fit:cover}time{min-width:123px;color:#efc6ec}article div{flex:1;min-width:135px;overflow-wrap:anywhere}h3{font:24px Georgia;margin:4px 0}article div a{padding:0;background:none;border:none;text-decoration:underline}footer{margin-top:24px;flex-wrap:wrap}
+@media(max-width:620px){main{padding:16px}section{padding:24px 18px}section img{right:0;height:75%;bottom:-10%}header{font-size:17px}h2{font-size:24px}nav div{display:flex;gap:4px}time{width:100%}article>a{padding:9px}#count{font-size:14px}}
+</style>
+<main><header>☾ Haruki Kurosune <a href="https://www.twitch.tv/Haruki_Kurosune_VT">Twitch ↗</a></header>
+<section><img src="haru.webp" alt=""><small>✦ HARUKI KUROSUNE ✦</small><h1>Stream<br>schedule</h1><div id="count"></div></section>
+<nav><h2 id="range"></h2><div><button id="prev" aria-label="Previous week">←</button> <button id="now">This week</button> <button id="next" aria-label="Next week">→</button></div></nav>
+<p><small id="zone"></small></p><div id="events" aria-live="polite">Loading schedule…</div>
+<footer>☾ Haruki Kurosune <button id="share">Copy schedule link</button></footer></main>
+<script src="week.js?v=1527"></script><script>
+const $=id=>document.getElementById(id),current=()=>HK.monday(HK.uk(Date.now()));
+let week=current(),feed;
+const safe=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
+function el(parent,tag,text=''){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function calendar(e){
+ const t=d=>new Date(d).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const title=e.title.replace(/[\r\n]/g,' ').replace(/[\\,;]/g,'\\$&');
+ return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Haruki//Streams//EN','BEGIN:VEVENT','UID:'+t(e.at)+'@haruki','DTSTAMP:'+t(Date.now()),'DTSTART:'+t(e.at),'SUMMARY:'+title,'URL:https://www.twitch.tv/Haruki_Kurosune_VT','END:VEVENT','END:VCALENDAR',''].join('\r\n'));
+}
+function draw(){
+ $('range').textContent=HK.fmt(week)+' – '+HK.fmt(HK.add(week,6),{day:'numeric',month:'short',year:'numeric'});
+ $('zone').textContent='Times in '+Intl.DateTimeFormat().resolvedOptions().timeZone+' · Weeks start Monday in London';
+ if(!feed)return;
+ const list=$('events');list.replaceChildren();
+ for(const e of feed.weeks[week]||[]){
+  const row=el(list,'article'),t=new Date(e.at);
+  el(row,'time',t.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})).dateTime=e.at;
+  if(safe(e.art)){const img=el(row,'img');img.alt='';img.onerror=()=>img.remove();img.src=e.art}
+  const box=el(row,'div');el(box,'small',[e.status==='Published'?'':e.status,e.game].filter(Boolean).join(' · '));
+  el(box,'h3',e.title);
+  if(e.guest){const guest=el(box,safe(e.profile)?'a':'span','with '+e.guest);if(safe(e.profile))guest.href=e.profile}
+  if(e.status!=='Cancelled'&&+t>Date.now()){const a=el(row,'a','+ Calendar');a.download='Haruki.ics';a.href=calendar(e)}
+ }
+ if(!list.children.length)el(list,'p','No streams announced for this week yet.');
+ tick();
+}
+function tick(){
+ if(!feed)return;
+ const e=Object.values(feed.weeks).flat().filter(x=>x.status!=='Cancelled'&&Date.parse(x.at)>Date.now()).sort((a,b)=>a.at.localeCompare(b.at))[0];
+ const m=e?Math.ceil((Date.parse(e.at)-Date.now())/60000):0;
+ $('count').textContent=e?'Up next · '+e.title+' in '+Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h '+m%60+'m':'Follow on Twitch for the next announcement.';
+}
+$('prev').onclick=()=>{week=HK.add(week,-7);draw()};$('next').onclick=()=>{week=HK.add(week,7);draw()};$('now').onclick=()=>{week=current();draw()};
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied ✓'}catch{prompt('Schedule link',location.href)}};
+async function load(){try{feed=await HK.read();draw()}catch{if(!feed)$('events').textContent='Schedule unavailable. Please try again shortly.'}}
+draw();load();setInterval(load,60000);
+</script></html>

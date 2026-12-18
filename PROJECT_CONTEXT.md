@@ -36,3 +36,6 @@ Elysium is a personal application hub and installable web workspace. Each realm 
 Browser IndexedDB stores the shared workspace/media locally. Cloud snapshots use revision-checked server operations and private R2 for binary data with Neon-backed metadata/auth. Some apps use individual sync routes or realm helpers; do not assume every page uses the same schema or automatic sync. Cerberus gates authorised cloud access. Preserve per-account isolation in Avalon and other personal sections. Never embed user notes, photos, financial data or private records in public source. The existence of a hosted route does not prove its cloud integration is complete.
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for release checks and [BACKLOG.md](BACKLOG.md) for remaining verification.
+
+## Haruki public site
+The independent viewer entrypoint is `haruki/index.html`. Keep future About, Lore, Gallery, Credits, Socials and Business pages in this directory with public-only navigation. Never load the studio shell or private workspace here. Shared week and graphics helpers live in `haruki/week.js`. The Worker serves only a separate R2 schedule at /haruki/schedule. Owner-authorised weekly replacements use revision and conditional writes. Changes including withdrawals require republishing the London week.

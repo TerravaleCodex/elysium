@@ -4,6 +4,7 @@ Recent baseline, verified from repository history. Full prior details remain in 
 
 | Release | Changes |
 |---|---|
+| v0.15.27 | Haruki public schedule, owner-only weekly publishing, studio branding and PNG export. |
 | v0.15.26 | Zion creator studio with next session, queue filters, monthly schedule, editable creators and resources. |
 | v0.15.25 | Shared calendar on Today and continuous annual dot grids for every tracker. |
 | v0.15.24 | Arcadia Today now includes an editable monthly overview of all trackers. |
