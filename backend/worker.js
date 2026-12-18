@@ -14,6 +14,9 @@ async function owner(request){
  if(!bearer||!/^Bearer [A-Za-z0-9_.-]+$/.test(bearer)||bearer.length>12000)return 401;
  try{const res=await fetch(DATA_API+"/rpc/cerberus_owner",{method:"POST",headers:{Authorization:bearer,"Content-Type":"application/json",Accept:"application/json"},body:"{}"});if(!res.ok)return [401,403].includes(res.status)?401:503;return (await res.json())===true?200:403}catch{return 503}
 }
+const STORAGE_LIMIT=10000000000,STORAGE_CAP=9500000000;
+async function vaultUsage(vault){let bytes=0,count=0,cursor;do{const page=await vault.list({limit:1000,cursor});for(const o of page.objects){bytes+=o.size;count++}cursor=page.truncated?page.cursor:undefined}while(cursor);return {bytes,count,limit:STORAGE_LIMIT,cap:STORAGE_CAP}}
+async function fitsVault(vault,key,size){const old=await vault.head(key);return (await vaultUsage(vault)).bytes-(old?.size||0)+size<=STORAGE_CAP}
 async function readBounded(request,max){const reader=request.body?.getReader();if(!reader)throw Error("Missing body");let n=0,parts=[];try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>max){await reader.cancel();throw Error("Body too large")}parts.push(value)}const bytes=new Uint8Array(n);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.byteLength}return bytes}finally{reader.releaseLock()}}
 export default{async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get("Origin"),headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Vary":"Origin"};
@@ -40,6 +43,7 @@ export default{async fetch(request,env){
   const secret=deviceSecret(request);if(!secret)return respond({error:"Trusted device required"},401);
   try{const res=await fetch(DATA_API+"/rpc/cerberus_device_forget",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret}),cache:"no-store"});if(!res.ok)return respond({error:"Device revocation unavailable"},503);return respond({forgotten:true})}catch{return respond({error:"Device revocation unavailable"},503)}
  }
+ if(url.pathname==="/storage"&&request.method==="GET"){const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);try{return respond(await vaultUsage(env.VAULT))}catch{return respond({error:"Storage usage unavailable"},503)}}
  const appRoute=url.pathname.match(/^\/apps\/(avalon|styx|naberius)\/sync$/);
  if(appRoute&&["GET","POST"].includes(request.method)){
  const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);
@@ -73,7 +77,7 @@ export default{async fetch(request,env){
  if(cas&&["GET","PUT"].includes(request.method)){
  const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);
  try{const key="private/objects/"+cas[1];if(request.method==="GET"){const obj=await env.VAULT.get(key);if(!obj)return respond({error:"Object missing"},404);return new Response(obj.body,{headers:{...headers,"Content-Type":"application/octet-stream"}})}
- const bytes=await readBounded(request,CHUNK);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");if(hash!==cas[1])return respond({error:"Hash mismatch"},400);if(!await env.VAULT.head(key))await env.VAULT.put(key,bytes);return respond({saved:true,bytes:bytes.length});
+ const bytes=await readBounded(request,CHUNK);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");if(hash!==cas[1])return respond({error:"Hash mismatch"},400);if(!await env.VAULT.head(key)){if(!await fitsVault(env.VAULT,key,bytes.length))return respond({error:"Eden cloud storage limit reached (95%)"},507);await env.VAULT.put(key,bytes);}return respond({saved:true,bytes:bytes.length});
  }catch{return respond({error:"Object operation failed"},503)}}
  if(url.pathname==="/objects/check"&&request.method==="POST"){const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);try{const hashes=JSON.parse(new TextDecoder().decode(await readBounded(request,65536)));if(!Array.isArray(hashes)||hashes.length>100||hashes.some(h=>!(/^[a-f0-9]{64}$/).test(h)))return respond({error:"Invalid hashes"},400);const missing=[];for(const h of hashes)if(!await env.VAULT.head("private/objects/"+h))missing.push(h);return respond({missing})}catch{return respond({error:"Object check failed"},503)}}
  const download=url.pathname.match(/^\/backups\/([0-9a-f-]+)\/download\/(\d+)$/);
@@ -91,7 +95,7 @@ export default{async fetch(request,env){
  if(request.method==="PUT"&&match[3]!==undefined){
  const index=Number(match[3]);if(!Number.isSafeInteger(index)||index<0||index>=MAX/CHUNK)return respond({error:"Invalid chunk index"},400);
  const bytes=await readBounded(request,CHUNK);if(!bytes.length)return respond({error:"Empty chunk"},400);
- await env.VAULT.put(prefix+"chunks/"+String(index).padStart(5,"0"),bytes,{httpMetadata:{contentType:"application/octet-stream"}});
+ const key=prefix+"chunks/"+String(index).padStart(5,"0");if(!await fitsVault(env.VAULT,key,bytes.length))return respond({error:"Cloud storage limit reached (95%)"},507);await env.VAULT.put(key,bytes,{httpMetadata:{contentType:"application/octet-stream"}});
  return respond({saved:true,index,bytes:bytes.length});
  }
  if(request.method==="POST"&&match[2]==="complete"){
@@ -103,7 +107,7 @@ export default{async fetch(request,env){
  // List all chunks and validate their stored sizes before publishing a manifest.
  let cursor,seen=0;if(body.hashes){if(!Array.isArray(body.hashes)||body.hashes.length!==chunkCount||body.hashes.some(h=>!(/^[a-f0-9]{64}$/).test(h)))return respond({error:"Invalid hashes"},400);for(let i=0;i<chunkCount;i++){const obj=await env.VAULT.head("private/objects/"+body.hashes[i]);if(!obj||obj.size!==Math.min(CHUNK,totalBytes-i*CHUNK))return respond({error:"Missing object"},409);seen++}}else do{const listing=await env.VAULT.list({prefix:prefix+"chunks/",cursor,limit:1000});for(const obj of listing.objects){const suffix=obj.key.slice((prefix+"chunks/").length),i=Number(suffix);if(!/^\d{5}$/.test(suffix)||i<0||i>=chunkCount||obj.size!==Math.min(CHUNK,totalBytes-i*CHUNK))return respond({error:"Chunk verification failed"},409);seen++}cursor=listing.truncated?listing.cursor:undefined}while(cursor);
  if(seen!==chunkCount)return respond({error:"Incomplete backup"},409);
- const savedAt=new Date().toISOString();await env.VAULT.put(manifestKey,JSON.stringify({...body,id:match[1],savedAt}),{httpMetadata:{contentType:"application/json"}});
+ const savedAt=new Date().toISOString();const manifestText=JSON.stringify({...body,id:match[1],savedAt});if(!await fitsVault(env.VAULT,manifestKey,new TextEncoder().encode(manifestText).length))return respond({error:"Cloud storage limit reached (95%)"},507);await env.VAULT.put(manifestKey,manifestText,{httpMetadata:{contentType:"application/json"}});
  return respond({saved:true,id:match[1],savedAt,totalBytes,chunkCount});
  }
  return respond({error:"Method not allowed"},405);
