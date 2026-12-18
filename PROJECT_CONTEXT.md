@@ -37,5 +37,8 @@ Browser IndexedDB stores the shared workspace/media locally. Cloud snapshots use
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for release checks and [BACKLOG.md](BACKLOG.md) for remaining verification.
 
+## Zion private sync
+The owner-only /zion/private endpoint stores plans, creators and resources in private R2. Zion automatically reconciles records on launch, edits, reconnect and focus. Same-record conflicts pause sync. Public weekly publication and full workspace backup remain separate.
+
 ## Haruki public site
 The independent viewer entrypoint is `haruki/index.html`. Keep future About, Lore, Gallery, Credits, Socials and Business pages in this directory with public-only navigation. Never load the studio shell or private workspace here. Shared week and graphics helpers live in `haruki/week.js`. The Worker serves only a separate R2 schedule at /haruki/schedule. Owner-authorised weekly replacements use revision and conditional writes. Changes including withdrawals require republishing the London week.

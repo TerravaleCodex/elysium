@@ -13,7 +13,7 @@
 - **Asphodel:** quiet botanical journal, serif writing area, lavender/rose accents, mood dots and selected date. Year sidebar on desktop; dedicated Year view on mobile. No flashlight or partial-text typing effect.
 - **Eden:** image-first gallery, uncategorised inbox and boards, accessible viewer with copy/download and easy zoom/drag. Private collections stay private.
 - **Asmodeus:** wardrobe, dressing room and identity as separate tabs. Live preview is read-only. Status beside avatar; names below; bio underneath. Visual looks change colours/images only; shared identity changes solely on explicit identity save. Discord import changes appearance only. Keep interface distinct from Discord itself.
-- **Chronos:** practical month/week/day views, readable date controls.
+- **Chronos:** petrol and brass dial, monthly grid, weekly list, day timeline, clock and agenda with separate Layers controls.
 - **Mammon:** compact, precise finance dashboard; separate overview, credit, income/expenses, wallets and audit views. Privacy and clear labels matter more than ornament.
 - **Avalon:** reading-focused catalogue with legible covers/titles, stable card alignment and private personal records.
 

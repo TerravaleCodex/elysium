@@ -24,6 +24,28 @@ export default{async fetch(request,env){
  const respond=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
  if(origin&&origin!==ORIGIN)return respond({error:"Forbidden origin"},403);
  if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600"}})}
+ // Private owner workspace, entirely separate from the public weekly feed.
+ if(url.pathname==="/zion/private"&&["GET","POST"].includes(request.method)){
+  const status=await owner(request);
+  if(status!==200)return respond({error:"Cerberus required"},status);
+  const key="private/zion/v1.json";
+  try{
+   const old=await env.VAULT.get(key);
+   const snapshot=old?await old.json():{revision:"",data:null};
+   if(request.method==="GET")return respond(snapshot);
+   const req=JSON.parse(new TextDecoder().decode(await readBounded(request,2000000)));
+   if(req.revision!==snapshot.revision)return respond({error:"Revision changed"},409);
+   const data={};
+   for(const k of ["streamPlans","creators","streamLinks"]){
+    const rows=req.data?.[k];
+    if(!Array.isArray(rows)||rows.some(x=>!x||typeof x.id!=="string"||!x.id)||new Set(rows.map(x=>x.id)).size!==rows.length)return respond({error:"Invalid records"},400);
+    data[k]=rows;
+   }
+   const revision=crypto.randomUUID();
+   const result=await env.VAULT.put(key,JSON.stringify({revision,data}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:"*"}});
+   return result?respond({revision,saved:true}):respond({error:"Revision changed"},409);
+  }catch{return respond({error:"Unable to sync Zion"},503)}
+ }
  if(url.pathname==="/haruki/schedule"&&["GET","POST"].includes(request.method)){
   const key="public/haruki/schedule-v1.json";
   if(request.method==="POST"){
