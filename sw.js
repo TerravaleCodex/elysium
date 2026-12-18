@@ -1,4 +1,4 @@
-const CACHE='elysium-shell-13',ROOT=new URL('./',self.location.href);
+const CACHE='elysium-shell-14',ROOT=new URL('./',self.location.href);
 const CORE=['./','index.html','manifest.webmanifest','elysium-eclipse-32.png','elysium-eclipse-180.png','elysium-eclipse-192.png','elysium-eclipse-512.png'];
 const OPTIONAL=['apps/arcadia/index.html','apps/asphodel/index.html','apps/asmodeus/index.html','apps/asmodeus/studio.js','apps/asmodeus/studio.css','apps/eden/index.html','apps/eden/viewer.js','apps/eden/viewer.css','apps/eden/board-controls.css','apps/avalon/index.html','apps/avalon/release-feed.js','apps/avalon/merge.js','apps/chronos/index.html','apps/chronos/interface.css','apps/mammon/index.html','apps/mammon/interface.css','apps/mammon/schedules.js','apps/realm.js','apps/uk-holidays.js'];
 const allowed=new Set([...CORE,...OPTIONAL,'','apps/arcadia/','apps/asphodel/','apps/asmodeus/','apps/eden/','apps/avalon/','apps/chronos/','apps/mammon/']);
