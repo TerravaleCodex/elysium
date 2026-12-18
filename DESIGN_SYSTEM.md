@@ -8,7 +8,7 @@
 - Test touch target sizes, viewport overflow, long labels, empty states and keyboard focus.
 
 ## Realm direction
-- **Arcadia** — dark green landscape, compact daily check-ins, tracker history strips and a Monday-first annual dot calendar. Keep missed, unrecorded and numeric zero distinct.
+- **Arcadia** — dark green landscape, compact daily check-ins, tracker history strips and a shared Monday-first monthly calendar and compact annual dot grids. Keep missed, unrecorded and numeric zero distinct.
 - **Asphodel:** quiet botanical journal, serif writing area, lavender/rose accents, mood dots and selected date. Year sidebar on desktop; dedicated Year view on mobile. No flashlight or partial-text typing effect.
 - **Eden:** image-first gallery, uncategorised inbox and boards, accessible viewer with copy/download and easy zoom/drag. Private collections stay private.
 - **Asmodeus:** wardrobe, dressing room and identity as separate tabs. Live preview is read-only. Status beside avatar; names below; bio underneath. Visual looks change colours/images only; shared identity changes solely on explicit identity save. Discord import changes appearance only. Keep interface distinct from Discord itself.
