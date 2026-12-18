@@ -56,3 +56,46 @@ body input{accent-color:var(--accent)}
  #workspace .calendar .cell{min-height:52px;padding:1px}
  #workspace .chronos-tabs button{font-size:11px;padding-inline:0}
 }
+#workspace #routine,.gold{background:#f1c991;color:#142328;font-weight:650}
+#workspace #new-event{background:#d4ebe6}
+.chrono-actions,.presets,.rt-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rt-top{justify-content:space-between}
+.rt-top input{flex:1;font-weight:650}
+dialog.routines{width:min(780px,96vw);max-height:92dvh;padding:20px}
+.sheet::backdrop{background:#030a0dc9;backdrop-filter:blur(4px)}
+.routines section{padding:16px;border:1px solid #395257;border-radius:14px;background:#0e1c21;margin-bottom:12px}
+.routines p{color:var(--muted)}
+.rt-fields,.day-picks,.weekstats{display:grid;gap:8px;margin:12px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rt-fields label{font-size:13px}
+.rt-fields input{padding:5px}
+.day-picks{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day-picks label{position:relative;cursor:pointer}
+.day-picks input{position:absolute;opacity:0}
+.day-picks span{text-align:center;padding:12px 0;border:1px solid var(--line);border-radius:9px;font-size:13px}
+.day-picks input:checked+span{background:#244946;color:#ffe2a8;border-color:#81b8a9}
+.day-picks input:focus-visible+span{outline:2px solid var(--accent)}
+.presets button,.minus,.routines [data-restore]{min-height:38px;font-size:13px;padding:6px 10px}
+.weekstats{grid-template-columns:repeat(3,1fr)}
+.weekstats span{padding:13px;background:#0b1b20;color:var(--muted);border-radius:10px;font:12px system-ui}
+.weekstats b{display:block;font:23px Georgia;color:#ffe1ac;margin-top:6px}
+#workspace .weekitem{align-items:center;margin:5px 0}
+#workspace .weekdays button{padding-block:19px}
+#workspace .weekdays button b{font-weight:550;color:#a9d6cd}
+.dayflow{display:grid;gap:8px;padding:10px 0}
+.dayflow>small{margin-left:78px;border-left:1px dashed #7ca29f;padding:12px}
+.dayflow button{display:grid;grid-template-columns:65px minmax(0,1fr);align-items:center;text-align:left;background:#0f1d22;border-left:4px solid var(--tone);padding:18px 12px;overflow-wrap:anywhere}
+.dayflow time{color:var(--tone);font:14px/1.6 monospace}
+.dayflow strong,.dayflow small{display:block;margin:4px}
+#workspace .clock{display:block;max-width:min(100%,500px);margin:auto;background:radial-gradient(circle,#19383d,transparent 70%)}
+@media(max-width:900px){.rt-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.chrono-intro{flex-wrap:wrap}}
+@media(max-width:600px){
+ dialog.routines{padding:12px;width:100%}
+ .routines section{padding:10px}
+ .day-picks span{font-size:11px}
+ #workspace .chrono-actions button,.presets button{padding:7px;font-size:12px}
+ .weekstats span{padding:8px;font-size:11px}
+ .weekstats b{font-size:18px}
+ .rt-fields input{font-size:14px}
+ #workspace .weekdays button{grid-template-columns:58px minmax(0,1fr);font-size:14px}
+}
+.routines .gold{position:sticky;bottom:0;box-shadow:0 0 0 6px var(--panel)}
