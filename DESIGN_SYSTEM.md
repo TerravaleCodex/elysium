@@ -8,6 +8,7 @@
 - Test touch target sizes, viewport overflow, long labels, empty states and keyboard focus.
 
 ## Realm direction
+- **Zion** — plum and apricot waveform, production queue, seven-day preview, calendar, creator directory and quick links.
 - **Arcadia** — dark green landscape, compact daily check-ins, tracker history strips and a shared Monday-first monthly calendar and compact annual dot grids. Keep missed, unrecorded and numeric zero distinct.
 - **Asphodel:** quiet botanical journal, serif writing area, lavender/rose accents, mood dots and selected date. Year sidebar on desktop; dedicated Year view on mobile. No flashlight or partial-text typing effect.
 - **Eden:** image-first gallery, uncategorised inbox and boards, accessible viewer with copy/download and easy zoom/drag. Private collections stay private.
