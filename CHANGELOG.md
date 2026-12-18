@@ -4,6 +4,7 @@ Recent baseline, verified from repository history. Full prior details remain in 
 
 | Release | Changes |
 |---|---|
+| v0.15.33 | Chronos responsive period navigation, compact calendar, clock ticks, date-grouped 30-day Agenda with full-period counts and streamlined event details. |
 | v0.15.32 | Chronos delivery-holiday offset, work visibility limited to Day/Clock, and shared Hypnos preferred sleep window. |
 | v0.15.31 | Chronos inclusive leave ranges and automatic work/commute suppression on bank holidays and booked time off. |
 | v0.15.30 | Chronos multi-block weekly routines, selected weekdays, skip and restore, weekly totals, gap timeline and updated clock. |
