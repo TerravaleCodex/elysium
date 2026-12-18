@@ -1,5 +1,6 @@
 /* Asmodeus studio — presentation and editing; the shared vault remains authoritative. */
-{
+(()=>{
+ "use strict";
  const ID_KEYS=['display','username','status','bio'], ASSETS=['avatar','banner','decoration'];
  const LABELS={avatar:'Profile picture',banner:'Banner',decoration:'Decoration'};
  const limits={display:32,username:32,status:128};
@@ -7,13 +8,118 @@
  const shared=()=>ensureIdentity();
  const ownText=o=>Object.fromEntries(ID_KEYS.map(k=>[k,String(o?.[k]??shared()[k]??'')]));
  const currentText=o=>o?.identityMode==='look'?ownText(o):ownText(shared());
- const imgFor=id=>db.media.find(m=>m.id===id&&isMediaImage(m)&&(wardPrivate||!db.privateCollections.includes(m.collection)));
+ const imgFor=id=>[...db.media,...stagedImages.values()].find(m=>m.id===id&&isMediaImage(m)&&(wardPrivate||!db.privateCollections.includes(m.collection)));
  const isPrivate=o=>!!o.private||ASSETS.some(k=>db.privateCollections.includes(db.media.find(m=>m.id===o[k])?.collection));
  const visible=o=>wardPrivate||!isPrivate(o);
  const color=(v,f)=>profileColor(v,f);
  const safeText=s=>esc(String(s??''));
  const button=(label,action,value='',cls='')=>`<button type="button" class="asm-button ${cls}" data-asm="${action}" data-value="${safeText(value)}">${label}</button>`;
  const img=(m,alt='')=>m?`<img src="${safeText(m.data)}" alt="${safeText(alt)}" loading="lazy" decoding="async">`:'';
+ // Use the linked Discord OAuth account. Do not expose, log or persist OAuth tokens.
+ const stagedImages=new Map();
+ const discordSnowflake=v=>typeof v==='string'&&/^\d{17,20}$/.test(v);
+ const discordHash=v=>typeof v==='string'&&/^(?:a_)?[a-f\d]{32}$/i.test(v);
+ const discordURL=(kind,id,hash)=>{
+   if(!discordSnowflake(id)||!discordHash(hash))return '';
+   if(kind==='decoration')return 'https://cdn.discordapp.com/avatar-decoration-presets/'+hash+'.png?size=256';
+   return 'https://cdn.discordapp.com/'+(kind==='avatar'?'avatars':'banners')+'/'+id+'/'+hash+(hash.startsWith('a_')?'.gif':'.png')+'?size='+(kind==='avatar'?512:1024);
+ };
+ const validDiscordCDN=value=>{try{const u=new URL(value);return u.protocol==='https:'&&['cdn.discordapp.com','media.discordapp.net'].includes(u.hostname)&&!u.username&&!u.password&&!u.port?u.href:''}catch{return ''}};
+ function normalizeDiscord(raw,expected){
+   if(!raw||!discordSnowflake(raw.id)||raw.id!==expected||typeof raw.username!=='string'||!raw.username)return null;
+   const data={display:typeof raw.global_name==='string'&&raw.global_name?raw.global_name:raw.username,username:raw.username};
+   if(Object.hasOwn(raw,'avatar')){
+     if(raw.avatar===null){const d=Number(raw.discriminator||0),i=d===0?Number((BigInt(raw.id)>>22n)%6n):d%5;data.avatar='https://cdn.discordapp.com/embed/avatars/'+i+'.png'}
+     else if(discordHash(raw.avatar))data.avatar=discordURL('avatar',raw.id,raw.avatar);
+   }
+   if(Object.hasOwn(raw,'banner')){if(raw.banner===null)data.banner=null;else if(discordHash(raw.banner))data.banner=discordURL('banner',raw.id,raw.banner)}
+   if(Object.hasOwn(raw,'avatar_decoration_data')){const d=raw.avatar_decoration_data;if(d===null)data.decoration=null;else if(discordHash(d?.asset))data.decoration=discordURL('decoration',raw.id,d.asset)}
+   if(Number.isInteger(raw.accent_color)&&raw.accent_color>=0&&raw.accent_color<=0xffffff)data.color='#'+raw.accent_color.toString(16).padStart(6,'0');
+   return data;
+ }
+ async function apiCall(fn,timeout=15000){let timer;try{return await Promise.race([fn(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Request timed out')),timeout)})])}finally{clearTimeout(timer)}}
+ async function linkedDiscord(){
+   let auth;try{({auth}=await apiCall(()=>import(new URL('apps/avalon/account.js',document.baseURI).href)))}catch{throw Error('Could not connect to Cerberus. Check your connection and retry.')}
+   let session;try{session=await apiCall(()=>auth.getSession());if(session.error||!session.data?.user)session=await apiCall(()=>auth.getSession({query:{disableCookieCache:true}}))}catch{throw Error('Could not verify the Discord session. Reconnect through Cerberus.')}
+   if(!session?.data?.user||session.error)throw Error('Your Discord session has expired. Connect through Cerberus, then try again.');
+   let account;try{const a=await apiCall(()=>auth.listAccounts());account=(Array.isArray(a.data)?a.data:[]).find(x=>x.providerId==='discord')}catch{}
+   const expected=String(account?.accountId||'');
+   if(!account||!discordSnowflake(expected))throw Error('No linked Discord identity was available. Reconnect through Cerberus.');
+   // Modern Better Auth selects the local record. Older versions selected provider/account ID.
+   const selectors=[{accountId:account.id},{accountId:expected,providerId:'discord'}].filter(s=>s.accountId);
+   for(const selector of selectors){
+     try{const response=await apiCall(()=>auth.accountInfo({query:selector}));if(response.error)continue;
+       const p=normalizeDiscord(response.data?.data,expected)||normalizeDiscord(response.data?.user,expected)||normalizeDiscord(response.data,expected);
+       if(p)return {profile:p,fresh:true};
+     }catch{}
+   }
+   // If provider info isn't exposed, ask the existing OAuth integration for the authorized
+   // access token, use it once against Discord's official current-user endpoint, discard it.
+   for(const selector of selectors){
+     try{const response=await apiCall(()=>auth.getAccessToken(selector));const token=response?.data?.accessToken||response?.accessToken;if(response.error||typeof token!=='string'||!token)continue;
+       const result=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
+       if(!result.ok)continue;const p=normalizeDiscord(await result.json(),expected);if(p)return {profile:p,fresh:true};
+     }catch{}
+   }
+   const u=session.data.user;
+   // Cached identity is deliberately labelled; import it only after the user chooses it.
+   if(u.name||validDiscordCDN(u.image))return {fresh:false,profile:{display:String(u.name||''),...(validDiscordCDN(u.image)?{avatar:validDiscordCDN(u.image)}:{})}};
+   throw Error('Discord did not return the current profile. Reconnect through Cerberus.');
+ }
+ const discordImageCollections={avatar:'Icons',banner:'Banners',decoration:'Decorations'};
+ async function stageDiscordAsset(kind,url,name){
+   if(url===null)return null;
+   const safe=validDiscordCDN(url);if(!safe)throw Error('Invalid Discord image');
+   const old=[...db.media,...stagedImages.values()].find(m=>m.discordSource===safe&&isMediaImage(m)&&(wardPrivate||!db.privateCollections.includes(m.collection)));
+   if(old)return old.id;
+   const res=await fetch(safe,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+   if(!res.ok)throw Error('Image unavailable');
+   const reported=Number(res.headers.get('content-length'));if(reported>33554432)throw Error('Image too large');
+   const blob=await res.blob();if(blob.size>33554432||!/^image\/(png|jpeg|gif|webp|avif|apng)$/i.test(blob.type))throw Error('Unsupported Discord image');
+   const hash=await mediaHash(blob),existing=hash&&[...db.media,...stagedImages.values()].find(m=>m.hash===hash&&isMediaImage(m)&&(wardPrivate||!db.privateCollections.includes(m.collection)));
+   if(existing)return existing.id;
+   const id=uid(),ref=registerMedia(id,blob,hash);
+   stagedImages.set(id,{id,title:'Discord '+LABELS[kind]+' · '+name,collection:discordImageCollections[kind],note:'Imported from linked Discord account',url:'',discordSource:safe,...ref});return id;
+ }
+ function discardStaged(keep=new Set()){
+   for(const [id,m] of stagedImages){if(keep.has(id))continue;stagedImages.delete(id);if(!db.media.some(x=>x.id===id)){URL.revokeObjectURL(m.data);mediaCache.delete(m.data)}}
+ }
+ function importDialog(message,extra=''){
+   show('<div class="asm-discord-dialog"><h2>Import from Discord</h2><p id="asm-discord-progress" role="status">'+safeText(message)+'</p>'+extra+'<div class="asm-picker-footer">'+button('Close','close-picker')+'</div></div>');
+ }
+ let importing=false,cachedDiscord=null;
+ async function applyDiscord(result){
+   if(wardTab!=='Dress'){start();draft.name='Discord · '+today();render()}
+   importDialog(result.fresh?'Downloading your current Discord images…':'Downloading your last saved Discord avatar…');
+   const profile=result.profile,changed=[],failed=[],next={};
+   if(profile.display){next.display=profile.display;changed.push('display name')}
+   if(profile.username){next.username=profile.username;changed.push('username')}
+   if(profile.color){next.color=profile.color;changed.push('accent colour')}
+   await Promise.all(ASSETS.map(async k=>{if(!Object.hasOwn(profile,k))return;
+     try{next[k]=(await stageDiscordAsset(k,profile[k],profile.display||profile.username||'Profile'))||'';changed.push(LABELS[k].toLowerCase())}
+     catch{failed.push(LABELS[k].toLowerCase())}
+   }));
+   if(!document.querySelector('#modal[open] #asm-discord-progress')){discardStaged(new Set(ASSETS.map(k=>draft[k])));return}
+   close();
+   sync();
+   Object.assign(draft,next);ownIdentity=true;
+   notice=(result.fresh?'Current Discord profile loaded: ':'Last sign-in identity loaded: ')+changed.join(', ')+'.'+(failed.length?' Could not download '+failed.join(', ')+'.':'')+' Bio, custom status and secondary theme colour are not provided by Discord’s profile API. Review the draft, then save.';
+   render();
+ }
+ async function discordImport(){
+   if(importing||saving)return;sync();importing=true;
+   importDialog('Connecting to your linked Discord account…');
+   try{
+     const data=await linkedDiscord();
+     if(!document.querySelector('#modal[open] #asm-discord-progress'))return;
+     if(data.fresh)await applyDiscord(data);
+     else{cachedDiscord=data;importDialog('Your previous sign-in is available, but Discord did not return a live profile. Reconnect for current information, or import the last sign-in display name and avatar only.',button('Use last sign-in','cached-discord','','primary')+button('Reconnect','discord-reconnect'))}
+   }catch(err){if(document.querySelector('#modal[open] #asm-discord-progress'))importDialog(err.message,button('Retry','discord-import','','primary')+button('Reconnect through Cerberus','discord-reconnect'))}
+   finally{importing=false}
+ }
+ async function useCachedDiscord(){if(importing||!cachedDiscord)return;importing=true;try{await applyDiscord(cachedDiscord)}finally{cachedDiscord=null;importing=false}}
+ function importButton(){return '<button type="button" class="asm-button asm-discord" data-asm="discord-import"><span class="asm-discord-mark" aria-hidden="true">↻</span> Import from Discord</button>'}
+
  function snapshot(){return JSON.stringify([draft.name,draft.color,draft.secondary,draft.private,...ASSETS.map(k=>draft[k]||''),ownIdentity,...ID_KEYS.map(k=>draft[k]||'')])}
  function dirty(){return wardTab==='Dress'&&baseline!==snapshot()}
  function sync(){
@@ -25,6 +131,7 @@
  syncDraft=sync;
  function leave(){sync();return !dirty()||confirm('Discard unsaved changes to this look?')}
  function start(o=null,duplicate=false){
+   discardStaged();
    const text=currentText(o);
    draft={...o,id:duplicate?'':o?.id||'',name:duplicate?(o.name||'Untitled')+' copy':o?.name||'',avatar:o?.avatar||'',banner:o?.banner||'',decoration:o?.decoration||'',color:color(o?.color,'#bd99b0'),secondary:color(o?.secondary,'#27262c'),private:!!o?.private,...text};
    if(duplicate)draft.fav=false;
@@ -90,7 +197,7 @@
    return head('Asmodeus','Profile wardrobe')+`<div class="asm-studio">
     <header class="asm-mast"><div class="asm-wordmark">asmodeus<span>.</span></div><nav class="asm-nav" aria-label="Asmodeus views"><button type="button" data-asm="back" aria-current="${!edit?'page':'false'}">Wardrobe</button><button type="button" data-asm="dress" aria-current="${edit?'page':'false'}">Dressing room</button></nav>
     ${edit?'<span class="asm-top-spacer"></span>':button('+ New look','new','','primary')}</header>
-    <div class="asm-title-row"><div><h1>${edit?'Dressing room':'Your wardrobe'}</h1><p>${edit?'Build a profile, then save it as a look.':'Your saved profile looks, ready to revisit.'}</p></div>${edit?'':button('Cloud & storage','cloud','','quiet')}</div>
+    <div class="asm-title-row"><div><h1>${edit?'Dressing room':'Your wardrobe'}</h1><p>${edit?'Build a profile, then save it as a look.':'Your saved profile looks, ready to revisit.'}</p></div><div class="asm-title-actions">${importButton()}${edit?'':button('Cloud & storage','cloud','','quiet')}</div></div>
     ${notice?`<p class="asm-notice" role="status">${safeText(notice)}</p>`:''}
     ${edit?editor():collection()}</div>`;
  };
@@ -114,7 +221,7 @@
  const oldRender=render;
  render=function(){oldRender();if(page!=='Asmodeus')return;const wrap=document.querySelector('.realm-asmod .v6wrap');if(wrap){wrap.querySelector('.ateliermast')?.remove();wrap.querySelector('.atelierintro')?.remove()}counts();filterLooks()};
  function pickerList(){
-   let rows=imageAssets().filter(m=>(!pickerGroup||m.collection===pickerGroup)&&(!pickerQuery||[m.title,m.collection].join(' ').toLowerCase().includes(pickerQuery.toLowerCase())));
+   let rows=[...imageAssets(),...stagedImages.values()].filter(m=>(!pickerGroup||m.collection===pickerGroup)&&(!pickerQuery||[m.title,m.collection].join(' ').toLowerCase().includes(pickerQuery.toLowerCase())));
    rows.sort((a,b)=>Number(b.id===draft[pickerKind])-Number(a.id===draft[pickerKind]));
    const size=60,max=Math.max(0,Math.ceil(rows.length/size)-1);pickerPage=Math.min(max,pickerPage);
    const el=document.getElementById('asm-picker-grid');if(!el)return;
@@ -123,7 +230,7 @@
  }
  function openPicker(k){
    sync();pickerKind=k;pickerQuery='';pickerPage=0;
-   const preferred={avatar:'Icons',banner:'Banners',decoration:'Decorations'}[k], groups=[...new Set(imageAssets().map(m=>m.collection))].sort();
+   const preferred={avatar:'Icons',banner:'Banners',decoration:'Decorations'}[k], groups=[...new Set([...imageAssets(),...stagedImages.values()].map(m=>m.collection))].sort();
    pickerGroup=groups.includes(preferred)?preferred:'';
    show(`<div class="asm-picker"><h2>Choose ${LABELS[k].toLowerCase()}</h2><label class="asm-search"><input id="asm-picker-search" type="search" placeholder="Search Eden" aria-label="Search Eden images"></label>
     <div class="asm-picker-groups"><button type="button" data-asm="group" data-value="" aria-pressed="${!pickerGroup}">All images</button>${groups.map(g=>`<button type="button" data-asm="group" data-value="${safeText(g)}" aria-pressed="${pickerGroup===g}">${safeText(g)}</button>`).join('')}</div>
@@ -137,13 +244,15 @@
    if(!draft.name.trim()){error('Give this look a name before saving.');e.target.elements.name.focus();return}
    const over=ID_KEYS.find(k=>String(draft[k]||'').length>(limits[k]||bioLimit));if(over){error('Shorten the '+(over==='bio'?'bio':over)+' to its character limit.');e.target.elements[over].focus();return}
    saving=true;const submit=e.target.querySelector('[type=submit]');submit.disabled=true;submit.textContent='Saving…';
-   const oldOutfits=db.outfits,oldIdentity=db.wardIdentity;
+   const oldOutfits=db.outfits,oldIdentity=db.wardIdentity,oldMedia=db.media,oldCollections=db.collections;
+   const selectedStaged=ASSETS.map(k=>stagedImages.get(draft[k])).filter(Boolean);
+   db.media=[...db.media,...selectedStaged.filter(m=>!db.media.some(x=>x.id===m.id))];db.collections=[...new Set([...db.collections,...selectedStaged.map(m=>m.collection)])];
    const out={...draft,id:draft.id||uid(),name:draft.name.trim(),identityMode:ownIdentity?'look':'shared'};
    // Keep legacy text data intact and save shared identity only on an explicit save.
    if(!ownIdentity)db.wardIdentity=ownText(draft);
    const i=oldOutfits.findIndex(o=>o.id===out.id);db.outfits=i<0?[...oldOutfits,out]:oldOutfits.map((o,j)=>j===i?out:o);
-   try{if(!save())throw Error('Local vault unavailable');await writeQueue;draft=out;baseline=snapshot();wardTab='Wardrobe';notice='Look saved on this device.';render();window.scrollTo(0,0)}
-   catch(err){db.outfits=oldOutfits;db.wardIdentity=oldIdentity;error('Save failed: '+err.message+'. Your draft is still here.');submit.disabled=false;submit.textContent='Retry save'}
+   try{if(!save())throw Error('Local vault unavailable');await writeQueue;draft=out;baseline=snapshot();discardStaged();wardTab='Wardrobe';notice='Look saved on this device.';render();window.scrollTo(0,0)}
+   catch(err){db.outfits=oldOutfits;db.wardIdentity=oldIdentity;db.media=oldMedia;db.collections=oldCollections;error('Save failed: '+err.message+'. Your draft is still here.');submit.disabled=false;submit.textContent='Retry save'}
    finally{saving=false}
  }
  window.addEventListener('submit',e=>{if(e.target.id==='asm-editor')void storeLook(e)},true);
@@ -170,7 +279,7 @@
    switch(action){
     case 'new':if(leave())start();break;
     case 'dress':if(wardTab!=='Dress')start();break;
-    case 'back':if(wardTab==='Dress'&&leave()){wardTab='Wardrobe';notice='';render();window.scrollTo(0,0)}break;
+    case 'back':if(wardTab==='Dress'&&leave()){discardStaged();wardTab='Wardrobe';notice='';render();window.scrollTo(0,0)}break;
     case 'edit':if(o&&leave())start(o);break;
     case 'duplicate':if(o&&leave())start(o,true);break;
     case 'fav':if(o){o.fav=!o.fav;save();render()}break;
@@ -187,7 +296,13 @@
     case 'upload':if(v==='decoration'){close();document.getElementById('asm-decoration-file')?.click()}else uploadProfile(v);break;
     case 'eden':if(dirty()){error('Save or cancel your changes before leaving for Eden.')}else go('Eden');break;
     case 'cloud':sysPanel('sync');break;
+    case 'discord-import':void discordImport();break;
+    case 'cached-discord':void useCachedDiscord();break;
+    case 'discord-reconnect':if(leave()){baseline=snapshot();location.assign(new URL('cerberus/?return=asmodeus',document.baseURI))}break;
    }
  },true);
  window.addEventListener('beforeunload',e=>{if(page==='Asmodeus'&&dirty()){e.preventDefault();e.returnValue=''}});
-}
+ // On returning from Cerberus, resume the requested import after the shared vault loads.
+ window.addEventListener('asmodeus-ready',()=>{if(new URLSearchParams(location.search).get('import')==='discord'){history.replaceState(null,'',location.pathname);void discordImport()}},{once:true});
+ window.asmStudioReady=true;
+})();

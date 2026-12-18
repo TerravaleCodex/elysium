@@ -78,9 +78,9 @@
 const el=id=>document.getElementById(id),button=document.querySelector(".button"),initialButton=button.innerHTML;
 const API="https://elysium-api.hu-cz-yeovil.workers.dev",AUTH="https://ep-nameless-dew-bg4f856m.neonauth.c-9.eu-central-1.aws.neon.tech/elysium/auth",CALLBACK="https://terravalecodex.github.io/elysium/cerberus/";
 let auth,busy=false,stage="VAULT";
-const requested=new URLSearchParams(location.search).get('return');let destination=['cloud','save'].includes(requested)?requested:'';
-try{if(destination)sessionStorage.setItem('elysium.cerberus.return',destination);else{const saved=sessionStorage.getItem('elysium.cerberus.return');if(['cloud','save'].includes(saved))destination=saved}}catch{}
-function returnToElysium(){try{sessionStorage.removeItem('elysium.cerberus.return')}catch{}location.assign(destination?'../?resume='+destination:'../')}
+const requested=new URLSearchParams(location.search).get('return');let destination=['cloud','save','asmodeus'].includes(requested)?requested:'';
+try{if(destination)sessionStorage.setItem('elysium.cerberus.return',destination);else{const saved=sessionStorage.getItem('elysium.cerberus.return');if(['cloud','save','asmodeus'].includes(saved))destination=saved}}catch{}
+function returnToElysium(){try{sessionStorage.removeItem('elysium.cerberus.return')}catch{}location.assign(destination==='asmodeus'?'../apps/asmodeus/index.html?import=discord':destination?'../?resume='+destination:'../')}
 
 
 function state(kind,title,detail,retry=false){el("result").dataset.state=kind;el("resultTitle").textContent=title;el("status").textContent=detail;el("retry").classList.toggle("visible",retry)}

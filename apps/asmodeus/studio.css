@@ -180,3 +180,16 @@ body:has(.asm-picker) dialog{width:min(860px,calc(100vw - 24px));max-height:calc
  .asm-picker-groups button{min-height:44px}
 }
 @media(max-width:370px){.asm-title-row{flex-wrap:wrap}.asm-color-field{gap:5px;padding:5px}.asm-color-field input{width:36px}.asm-segment button{padding:8px}.asm-identity{flex-wrap:wrap}.asm-savebar>div{width:100%;justify-content:flex-end}}
+
+/* Discord import is a first-class action, not a hidden setting. */
+.asm-title-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.asm-discord{background:#303349;border-color:#63688d;color:#edf0ff;min-height:46px;padding:12px 16px;font-weight:650}
+.asm-discord:hover,.asm-discord:focus-visible{background:#414665;border-color:#a5aaff}
+.asm-discord-mark{font-size:19px;line-height:1;color:#b7bbfb}
+.asm-title-row>.asm-title-actions{flex:none}
+.asm-discord-dialog{font:14px/1.55 system-ui,sans-serif;color:var(--ink)}
+.asm-discord-dialog h2{font:26px Georgia,serif}
+.asm-discord-dialog p{margin:12px 0 20px;color:#c8b9c8}
+.asm-discord-dialog>.asm-button{margin:0 6px 6px 0}
+.asm-notice{line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:720px){.asm-title-row{flex-wrap:wrap}.asm-title-row>.asm-title-actions{width:100%;justify-content:flex-start}.asm-title-actions .asm-discord{flex:1}.asm-title-actions .asm-button{min-height:44px}}
