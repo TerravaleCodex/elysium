@@ -260,6 +260,16 @@ body:has(.journal-layout) .a{max-width:none;width:min(1700px,100%);padding-inlin
 }
 #ac-form .ac-presets{display:flex;flex-wrap:wrap;gap:6px}
 #ac-form .ac-presets button{min-height:36px;font-size:13px;padding:6px 11px}
+#arc .ac-switch{margin-bottom:16px}
+#arc .ac-monthnav{max-width:390px;margin:auto}
+#arc .ac-all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px;margin-top:18px}
+#arc .ac-all .ac-panel{display:flex;flex-direction:column;padding:16px}
+#arc .ac-all strong{color:var(--ink)}
+#arc .ac-all h3{display:none}
+#arc .ac-all .ac-grid{margin:14px 0}
+#arc .ac-all .ac-grid button{aspect-ratio:auto;height:44px;font:12px monospace;align-content:center;gap:5px}
+#arc .ac-all .ac-grid button i{width:11px}
+#arc .ac-all .ac-stats{margin-top:auto;padding-bottom:0;border-bottom:0}
 </style></head><body><div id="shell" class="shell"><div class="a"><header class="top"><span class="brand">elysium.</span><nav class="nav"><button data-page="Home">Home</button><button data-page="Applications">Apps</button><button data-page="Settings">Settings</button></nav><button class="avatar" data-page="Account" aria-label="Account">H</button></header><div class="hero"><h1 class="title">Haruki.</h1><span class="small">01 — 06 / Applications</span></div><div class="apps"><button class="app" data-app="0"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"></path></svg></span><span><strong>Avalon</strong><small>Reading Room</small></span><span class="arrow">↗</span></button><button class="app" data-app="1"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"></path></svg></span><span><strong>Eden</strong><small>Collections &amp; media</small></span><span class="arrow">↗</span></button><button class="app" data-app="2"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"></path></svg></span><span><strong>Asphodel</strong><small>Journal</small></span><span class="arrow">↗</span></button><button class="app" data-app="3"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"></path></svg></span><span><strong>Arcadia</strong><small>Daily life</small></span><span class="arrow">↗</span></button><button class="app" data-app="4"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"></path><circle cx="17" cy="4" r="2"></circle></svg></span><span><strong>Terravale</strong><small>Worldbuilding</small></span><span class="arrow">↗</span></button><button class="app" data-app="5"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 8-2 6-6 2 2-6 6-2Z"></path></svg></span><span><strong>Wayfinder</strong><small>Maps &amp; exploration</small></span><span class="arrow">↗</span></button></div><footer class="foot"><span>ELYSIUM / PRIVATE WORKSPACE</span><button data-page="Search">Search · Ctrl K</button></footer></div></div></div><dialog id="modal"><button class="close" data-act="close" aria-label="Close">✕</button><div id="modalbody"></div></dialog><script>const apps=[['Avalon','Reading Room','<path d="M12 5c-3-3-7-3-10-2v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-3-1-7-1-10 2v16"/>'],['Eden','Collections & media','<path d="M12 22V12M12 16C2 16 2 7 2 7c8 0 10 5 10 9ZM12 12c0-8 10-9 10-9s0 9-10 9Z"/>'],['Asphodel','Journal','<path d="M5 3h14v18H5zM8 3v18M11 8h5m-5 4h5"/>'],['Arcadia','Daily life','<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>'],['Babylon','Terravale · live platform','<path d="M2 20 9 7l4 7 3-5 6 11H2ZM9 7l2 3"/><circle cx="17" cy="4" r="2"/>'],['Styx','Wayfinder · maps & exploration','<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/>']];
 apps.push(['Paimon','Terravale · standalone Codex','<path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5"/>'],['Naberius','Name generator','<path d="M4 20 19 5M14 5h5v5M4 4h5M6 2v5"/>'],['Zion','Streaming & creator links','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>']);
 apps.push(['Chronos','The Timekeeper · calendar & reminders','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>'],['Mammon','The Treasury · personal & household finances','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M15 15h3"/>']);
@@ -811,7 +821,7 @@ const arcView = (() => {
     const first=key(new Date(y,m,1)), count=new Date(y,m+1,0).getDate();
     return `<section><h3>${label(first,{month:'long'})}</h3><div class="ac-grid">${week.map(w=>'<small>'+w[0]+'</small>').join('')}${'<i></i>'.repeat(weekday(first))}${Array.from({length:count},(_,j)=>{
       const d=shift(first,j), hint=label(d)+' · '+value(t,d);
-      return button('log','<i></i>',`data-i="${i}" data-date="${d}" class="${state(t,d)} ${d===selected?'chosen':''}" title="${hint}" aria-label="${hint}" ${d>today()?'disabled':''}`);
+      return button('log',tab==='Today'&&monthly?`<span>${j+1}</span><i></i>`:'<i></i>',`data-i="${i}" data-date="${d}" class="${state(t,d)} ${d===selected?'chosen':''}" title="${hint}" aria-label="${hint}" ${d>today()?'disabled':''}`);
     }).join('')}</div></section>`;
   }
   const starters=[
@@ -861,6 +871,18 @@ const arcView = (() => {
       <div class="ac-info"><strong>${esc(t.name)}</strong><small>${caption}${!Number.isFinite(v)&&t.target?' · Goal '+esc(t.target+' '+unit(t)):''}</small>${t.target?meter(Number.isFinite(v)?v:0,t.target):''}</div>
       <div class="ac-actions">${button('log',s==='blank'||s==='rest'?'Log':'Change',`data-i="${i}"`)}${quick(t,i,d)}</div></article>`;
   }
+  let monthly=false;
+  function overview(list){
+    const y=date(selected).getFullYear(),m=date(selected).getMonth();
+    return `<div class="ac-flex ac-monthnav">
+      ${button('earlier','‹','aria-label="Previous month" '+(selected.slice(0,7)==='1000-01'?'disabled':''))}
+      ${button('current','This month')}
+      ${button('later','›','aria-label="Next month" '+(selected.slice(0,7)>=today().slice(0,7)?'disabled':''))}
+    </div><div class="ac-key"><span><i class="done"></i>Complete</span><span><i class="part"></i>Partial</span><span><i class="miss"></i>Missed</span><span><i class="blank"></i>Unrecorded</span><span><i class="rest"></i>Off schedule</span></div>
+    <div class="ac-all">${list.map((x,i)=>`<div class="ac-panel" style="--ink:${colour(x)}">
+      <div class="ac-flex"><strong>${esc(x.icon||'✧')} ${esc(x.name)}</strong>${button('map','Year',`data-i="${i}"`)}</div>
+      ${month(x,i,y,m)}${summary(x,selected.slice(0,7))}</div>`).join('')}</div>`;
+  }
   function renderView(){
     const list=db.trackers;
     if(!list[focus])focus=0;
@@ -871,7 +893,12 @@ const arcView = (() => {
     let subtitle=tab==='Today'?(due.length?logged+' of '+due.length+' recorded':'Nothing scheduled'):tab==='Year'?'Annual record':list.length+' trackers · Last 14 days';
     let content=t?'':starterView();
     if(!t){subtitle='Welcome to Arcadia';title=tab==='Today'?'Your daily rhythm':tab==='Year'?'Your year in dots':'Your trackers'}
-    if(t&&tab==='Today'){
+    const home=t&&tab==='Today';
+    if(home&&monthly){
+      title=label(selected,{month:'long',year:'numeric'});
+      subtitle='All trackers · '+list.length;
+      content=overview(list);
+    }else if(home){
       const start=shift(selected,-weekday(selected));
       content=`<div class="ac-layout"><div class="ac-panel"><div class="ac-flex">${button('prev','‹',(selected<='1000-01-01'?'disabled ':'')+'aria-label="Previous day"')}<input aria-label="Choose date" type="date" max="${now}" min="1000-01-01" value="${selected}" id="ac-date">${button('next','›','aria-label="Next day" '+(selected>=now?'disabled':''))}</div>
       <div class="ac-week">${week.map((w,n)=>{const d=shift(start,n);return button('day',w+'<b>'+date(d).getDate()+'</b>',`data-date="${d}" class="${selected===d?'prime':''}" ${d>now?'disabled':''}`)}).join('')}</div>
@@ -887,7 +914,7 @@ const arcView = (() => {
       <div class="ac-months">${Array.from({length:12},(_,m)=>month(t,focus,yr,m)).join('')}</div></div>`;
     }
     return `<div id="arc"><div class="ac-flex ac-top"><strong>✳ Arcadia</strong><div class="ac-tabs">${['Today','Trackers','Year'].map(k=>button(k,k,`aria-pressed="${tab===k}"`)).join('')}</div><div class="ac-actions"><button data-system-sync>Cloud</button>${button('add','+ New tracker','class="prime"')}</div></div>
-      <div class="ac-hero">${landscape}<small>${subtitle}</small><h1>${title}</h1>${tab==='Today'&&due.length?meter(logged,due.length):''}</div>${content}</div>`;
+      <div class="ac-hero">${landscape}<small>${subtitle}</small><h1>${title}</h1>${home&&!monthly&&due.length?meter(logged,due.length):''}</div>${home?`<div class="ac-tabs ac-switch">${button('daily','Day',`aria-pressed="${!monthly}"`)}${button('monthly','Month · All trackers',`aria-pressed="${monthly}"`)}</div>`:''}${content}</div>`;
   }
   function editor(t,preset){
     const x=t||{start:today(),color:palette[db.trackers.length%palette.length],...preset};
@@ -983,7 +1010,14 @@ const arcView = (() => {
         if(t.days[selected]===true)delete t.days[selected];else t.days[selected]=true;
         return commit();
       case 'log':focus=+i;return log(t,d||selected);
-      case 'Today':selected=today();tab=a;break;
+      case 'daily':case 'monthly':monthly=a==='monthly';break;
+      case 'earlier':case 'later':{
+        const d=date(selected);
+        d.setMonth(d.getMonth()+(a==='earlier'?-1:1),1);
+        selected=key(d);break;
+      }
+      case 'current':selected=today();break;
+      case 'Today':monthly=false;selected=today();tab=a;break;
       case 'Trackers':tab=a;break;
       case 'map':case 'Year':if(t)focus=+i;yr=date(selected).getFullYear();tab='Year';break;
     }
