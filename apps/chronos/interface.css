@@ -99,3 +99,6 @@ dialog.routines{width:min(780px,96vw);max-height:92dvh;padding:20px}
  #workspace .weekdays button{grid-template-columns:58px minmax(0,1fr);font-size:14px}
 }
 .routines .gold{position:sticky;bottom:0;box-shadow:0 0 0 6px var(--panel)}
+#workspace #leave{background:#253d38;color:#d8f0de;border-color:#557b65;font-weight:600}
+.off-note{border-left:3px solid #d6bc7c;padding:10px 12px;border-radius:0 9px 9px 0;background:#263229;color:#f3deb0;font-size:13px}
+.rt-commute{margin:10px 0;font-size:13px}
