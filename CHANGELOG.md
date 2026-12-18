@@ -4,6 +4,7 @@ Recent baseline, verified from repository history. Full prior details remain in 
 
 | Release | Changes |
 |---|---|
+| v0.15.37 | Mammon scheduled payments, confirmation, monthly instalments, streamlined salary estimates and expanded categories. |
 | v0.15.36 | Mammon quick entry, repeat purchases and undo. Phone, tablet and desktop layouts with three main sections. |
 | v0.15.35 | Zion game library and uploaded covers, private until published. Chronos links planned and published streams and fixes Week event wrapping. |
 | v0.15.34 | Zion game cover previews, schedule thumbnails and faded artwork in PNG exports with fallback for blocked images. |

@@ -57,3 +57,17 @@ button{transition:background .15s}button:hover{background:#32302c}
 #fast input[name=amount]{background:transparent}
 @media(max-width:719px){.controls{margin-bottom:10px}}
 #workspace .summary button{margin-top:12px;display:block;color:var(--accent)}
+.plans{grid-column:1/-1;min-width:0}
+.plans h2{font:24px Georgia;margin:14px 0}
+.bill{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.bill small{display:block;margin-top:3px}.bill>b{font-weight:500}.bill-actions,.plan-tools{display:flex;gap:8px;flex-wrap:wrap}.bill-actions{grid-column:1/-1}
+.plan-tools{margin-bottom:12px}.plans>small{display:block;margin-bottom:18px}
+.bill-actions button:last-child,.pay-sheet .commit{background:var(--accent);color:#201910;font-weight:600}
+#fast #plan-entry{color:var(--accent);background:transparent}
+.pay-sheet{box-sizing:border-box;width:min(450px,calc(100vw - 20px));max-height:90dvh;overflow:auto;padding:20px;color:var(--fg);border:1px solid var(--line);background:var(--panel);border-radius:18px}
+.pay-sheet h2{font:24px Georgia;overflow-wrap:anywhere;max-width:80%}
+.pay-sheet form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.pay-sheet .check{display:flex;gap:10px;align-items:center;min-height:34px}
+.pay-sheet .duo>*{min-width:0}.pay-sheet [role=alert]{color:#ffb9a9}
+.pay-sheet #projection{max-height:90px;overflow:auto;line-height:1.7}
+@media(min-width:900px){.plans .bill{grid-template-columns:minmax(0,1fr) auto auto}.plans .bill-actions{grid-column:auto}}
