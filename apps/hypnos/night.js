@@ -1,3 +1,4 @@
+import {paintMoon} from "./moon.js?v=1539";
 import {connect,day,esc,uid} from '../realm.js?v=3';
 import {startSleep,currentSleep,onSleep,bindSleep} from '../sleep-schedule.js?v=1535';
 
@@ -48,7 +49,7 @@ function morning(){
  ${x?'<small>Already recorded · saving updates this entry.</small>':''}
  ${count>1?'<small>Multiple nights recorded. Select a session in History.</small>':''}
  </form></section>
- <aside><section class="sky"><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div><small>${label(date)} · ${x?'Recorded':'Preview'}</small><h2 id="span"></h2><p id="compare"></p>
+ <aside><section class="sky"><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div><small>${label(date)} · ${x?'Recorded':'Preview'}</small><h2 id="span"></h2><p id="compare"></p><small id="phase"></small>
  <button data-routine>${pref?'Preferred · '+pref.start+' – '+pref.end:'Set preferred times'}</button></section>
  ${rhythm()}<div class="line"><button data-nap>+ Nap</button><button data-dream>+ Remember a dream</button></div></aside></div>`;
 }
@@ -83,7 +84,8 @@ function dreams(){
 function render(){
  $('nav').innerHTML=tabs.map((t,i)=>`<button data-tab="${i}" aria-pressed="${tab===i}">${t}</button>`).join('');
  $('#content').innerHTML=[morning,history,dreams][tab]();
- const f=$('#review')||$('#dream');dirty=false;
+ if(tab===0)paintMoon();
+ const f=$("#review")||$('#dream');dirty=false;
  if(!f)return;
  if(!tab){
   measure(f);
@@ -165,3 +167,7 @@ connect('hypnos',{sleep:[],dream:[]},(state,persist)=>{
  if(dirty){pending={state,persist};return}
  s=state;save=persist;editing=null;render();startSleep();
 });
+
+setInterval(()=>{if(!document.hidden)paintMoon()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintMoon()});
+window.addEventListener('pageshow',paintMoon);
