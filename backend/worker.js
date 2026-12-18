@@ -38,10 +38,29 @@ export default{async fetch(request,env){
    }));
   }catch{return respond({},503)}
  }
- if(url.pathname==='/eir/files'||url.pathname.startsWith('/eir/files/')){
+ if(url.pathname==='/mnemosyne/state'&&['GET','POST'].includes(request.method)){
   const status=await owner(request);
   if(status!==200)return respond({},status);
-  const prefix='private/eir/documents/',id=url.pathname.slice('/eir/files/'.length);
+  const key='private/mnemosyne/v1.json';
+  try{
+   const old=await env.VAULT.get(key);
+   const state=old?await old.json():{revision:'',payload:null};
+   if(request.method==='GET')return respond({...state,account:'owner'});
+   let bytes;
+   try{bytes=await readBounded(request,3000000)}catch{return respond({error:'Notebook exceeds 3 MB of text.'},413)}
+   const {expected_revision,snapshot}=JSON.parse(new TextDecoder().decode(bytes));
+   if(expected_revision!==state.revision)return respond({saved:false});
+   if(!Array.isArray(snapshot?.notes)||!Array.isArray(snapshot.books))return respond({},400);
+   const revision=crypto.randomUUID();
+   const saved=await env.VAULT.put(key,JSON.stringify({revision,payload:snapshot}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}});
+   return respond({saved:!!saved,revision});
+  }catch{return respond({},503)}
+ }
+ const libraryPath=url.pathname.match(/^\/(eir|mnemosyne)\/files(?:\/([^/]+))?$/);
+ if(libraryPath){
+  const status=await owner(request);
+  if(status!==200)return respond({},status);
+  const prefix='private/'+libraryPath[1]+'/documents/',id=libraryPath[2]||'';
   if(id&&!uuid.test(id))return respond({},404);
   try{
    if(request.method==='GET'&&!id){
@@ -67,11 +86,12 @@ export default{async fetch(request,env){
     let bytes;
     try{bytes=await readBounded(request,10*1024*1024)}catch{return respond({error:'Choose a file up to 10 MB.'},413)}
     const sig=Array.from(bytes.slice(0,8)).map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(![['.pdf','255044462d'],['.png','89504e470d0a1a0a'],['.jpg','ffd8ff'],['.jpeg','ffd8ff']].some(([ext,magic])=>name.toLowerCase().endsWith(ext)&&sig.startsWith(magic)))return respond({error:'Choose a PDF, JPEG or PNG.'},400);
+    const textFile=libraryPath[1]==='mnemosyne'&&/\.(txt|md|csv)$/i.test(name);
+    if(!textFile&&![['.pdf','255044462d'],['.png','89504e470d0a1a0a'],['.jpg','ffd8ff'],['.jpeg','ffd8ff']].some(([ext,magic])=>name.toLowerCase().endsWith(ext)&&sig.startsWith(magic)))return respond({error:'Unsupported file type.'},400);
     const key=prefix+crypto.randomUUID();
     if(!await fitsVault(env.VAULT,key,bytes.length))return respond({error:'Storage limit reached.'},507);
     await env.VAULT.put(key,bytes,{customMetadata:{name}});
-    return respond({saved:true});
+    return respond({saved:true,id:key.slice(prefix.length)});
    }
    return respond({},405);
   }catch{return respond({},503)}
@@ -265,4 +285,5 @@ export default{async fetch(request,env){
  return respond({error:"Method not allowed"},405);
  }catch{return respond({error:"Backup operation failed"},503)}
 }};
+
 
