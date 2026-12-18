@@ -4,6 +4,7 @@ Recent baseline, verified from repository history. Full prior details remain in 
 
 | Release | Changes |
 |---|---|
+| v1.0.2 | New individual luminous glass artwork for the 13 realm icons, transparent browser emblems, separate maskable install icons and refreshed cache references. |
 | v1.0.1 | Independent installation for all 13 hosted realms, individual app names and icons, standard Apple touch icons for hub and realms, and shared offline shell support. |
 | v1.0.0 | First major release of Elysium, establishing v0.15.43 as the v1 baseline. |
 | v0.15.43 | Mnemosyne illustrated dusk library, custom note covers, ruled editor, study cards and file folders. |
