@@ -5,13 +5,22 @@ const ORIGIN="https://terravalecodex.github.io",CHUNK=8*1024*1024,MAX=8*1024*102
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 // Device credentials are opaque 256-bit secrets, validated by Neon on every request.
 function deviceSecret(request){const m=/^Bearer device\.([a-f0-9]{64})$/.exec(request.headers.get("Authorization")||"");return m?.[1]||null}
+// The managed REST gateway may require a JWT even for the device role.
+// Only a rejected gateway request can retry. Never replay an ambiguous write.
+const DEVICE_API="https://br-curly-cake-bger0i8j-cerberusdevice.compute.c-9.eu-central-1.aws.neon.tech/";
+async function deviceRequest(secret,action,body={}){
+ const res=await fetch(DATA_API+"/rpc/cerberus_device_"+action,{method:"POST",redirect:"error",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret,...body})});
+ if(res.status!==401||(await res.clone().json().catch(()=>null))?.code!=="PGRST302")return res;
+ return fetch(DEVICE_API+action,{method:"POST",redirect:"error",headers:{Authorization:"Bearer device."+secret,"Content-Type":"application/json"},body:JSON.stringify(body)});
+}
 function dataRpc(request,name,args={}){
  const secret=deviceSecret(request);
- return fetch(DATA_API+"/rpc/"+(secret?"cerberus_device_rpc":name),{method:"POST",headers:{...(secret?{}:{Authorization:request.headers.get("Authorization")||""}),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(secret?{device_secret:secret,operation:name,args}:args)});
+ if(secret)return deviceRequest(secret,"rpc",{operation:name,args});
+ return fetch(DATA_API+"/rpc/"+name,{method:"POST",headers:{Authorization:request.headers.get("Authorization")||"","Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(args)});
 }
 async function checkDevice(secret){
  try{
-  const res=await fetch(DATA_API+"/rpc/cerberus_device_check",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret})});
+  const res=await deviceRequest(secret,"check");
   if(!res.ok){
    const error=await res.json().catch(()=>({}));
    const code=/^[A-Z0-9_]{4,16}$/.test(error?.code)?error.code:"upstream";
@@ -226,7 +235,7 @@ export default{async fetch(request,env){
  }
  if(url.pathname==="/device/forget"&&request.method==="POST"){
   const secret=deviceSecret(request);if(!secret)return respond({error:"Trusted device required"},401);
-  try{const res=await fetch(DATA_API+"/rpc/cerberus_device_forget",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret})});if(!res.ok)return respond({error:"Device revocation unavailable"},503);return respond({forgotten:true})}catch{return respond({error:"Device revocation unavailable"},503)}
+  try{const res=await deviceRequest(secret,"forget");if(!res.ok)return respond({error:"Device revocation unavailable"},503);return respond({forgotten:true})}catch{return respond({error:"Device revocation unavailable"},503)}
  }
  if(url.pathname==="/storage"&&request.method==="GET"){const status=await owner(request);if(status!==200)return respond({error:"Owner authentication required"},status);try{return respond(await vaultUsage(env.VAULT))}catch{return respond({error:"Storage usage unavailable"},503)}}
  if(url.pathname==="/eden/moves"&&["GET","POST"].includes(request.method)){
