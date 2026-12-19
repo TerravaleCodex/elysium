@@ -307,7 +307,7 @@ document.addEventListener('click',event=>{
  case 'lock':return locked('View locked · retry reopens with your saved session')
  case 'refresh':return refresh()
  case 'lesson':return guide(id)
- case 'open':modal.close();navigate(id);return
+ case 'open':modal.close();if(!state){status('Sign in with Discord to open '+id+'.');return}navigate(id);return
  case 'discard':pending=null;draw();return
  case 'revise':return editEntry(state.entries.find(e=>e.id===id))
  case 'tab':navigate(id);return
