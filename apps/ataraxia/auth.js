@@ -16,7 +16,13 @@ async function cloudToken15(force=false,guest=false){
 }
 export async function api(path,body,force=false){
  const token=await cloudToken15(force,path==='/ariadne');
- const r=await fetch(CLOUD15+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},cache:'no-store',body:body?JSON.stringify(body):undefined});
+ const send=()=>fetch(CLOUD15+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},cache:'no-store',body:body?JSON.stringify(body):undefined});
+ let r
+ try{r=await send()}catch(error){if(body||!navigator.onLine)throw error}
+ if(!body&&(!r||[502,503,504].includes(r.status))){
+  await new Promise(resolve=>setTimeout(resolve,700))
+  r=await send()
+ }
  if(r.status===401&&!force)return api(path,body,true);
  if(!r.ok)throw Error(r.status===409?'Changed on another device. Refresh before retrying.':r.status===401||r.status===403?'Cerberus sign-in required':r.status===413?'Feed full. Remove older posts.':'Service unavailable. Try again.');
  return r.json()

@@ -1,4 +1,4 @@
-import {api,login} from './auth.js?v=2'
+import {api,login} from './auth.js?v=3'
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),guest=document.body.hasAttribute('data-guest')
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})
