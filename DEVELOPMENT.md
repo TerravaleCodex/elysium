@@ -14,3 +14,6 @@
 - Do not run data migrations, restores or destructive cleanup merely to verify styling.
 
 Report the changed files/version, tests performed, commit/deployment and any remaining uncertainty. Keep history in Git; update this documentation only for meaningful changes.
+
+## Cerberus device transport
+The Worker sends device checks, forget requests and scoped operations to the Elysium branch function cerberusdevice. Its source is backend/device/index.mjs. Deploy that module separately to Neon as a Node.js 24 function before changing the Worker contract. The write-only CERBERUS_DATABASE_URL belongs to cerberus_device_service, restricted to the three public cerberus_device_check, cerberus_device_rpc and cerberus_device_forget functions. Keep credentials out of Git and logs. Verify /ready on the function and /health?devices=1 on the Worker. Both use synthetic invalid input. Discord owner verification is independent.

@@ -1,17 +1,15 @@
 import {ataraxia} from "./ataraxia.js";
-// Cerberus: all backup routes require a Neon-verified owner JWT.
+// Cerberus: all backup routes require a Neon-verified owner session.
 const DATA_API="https://ep-nameless-dew-bg4f856m.apirest.c-9.eu-central-1.aws.neon.tech/elysium/rest/v1";
 const ORIGIN="https://terravalecodex.github.io",CHUNK=8*1024*1024,MAX=8*1024*1024*1024;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 // Device credentials are opaque 256-bit secrets, validated by Neon on every request.
 function deviceSecret(request){const m=/^Bearer device\.([a-f0-9]{64})$/.exec(request.headers.get("Authorization")||"");return m?.[1]||null}
-// The managed REST gateway may require a JWT even for the device role.
-// Only a rejected gateway request can retry. Never replay an ambiguous write.
+// Device credentials go only to the fixed Elysium branch service. It calls
+// the existing restricted Neon procedures, including expiry and revocation.
 const DEVICE_API="https://br-curly-cake-bger0i8j-cerberusdevice.compute.c-9.eu-central-1.aws.neon.tech/";
 async function deviceRequest(secret,action,body={}){
- const res=await fetch(DATA_API+"/rpc/cerberus_device_"+action,{method:"POST",redirect:"error",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret,...body})});
- if(res.status!==401||(await res.clone().json().catch(()=>null))?.code!=="PGRST302")return res;
- return fetch(DEVICE_API+action,{method:"POST",redirect:"error",headers:{Authorization:"Bearer device."+secret,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ return fetch(DEVICE_API+action,{method:"POST",redirect:"manual",headers:{Authorization:"Bearer device."+secret,"Content-Type":"application/json"},body:JSON.stringify(body)});
 }
 function dataRpc(request,name,args={}){
  const secret=deviceSecret(request);

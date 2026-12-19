@@ -21,7 +21,7 @@ export default {async fetch(request){
    if(typeof operation!=='string'||operation.length>64||!args||typeof args!=='object'||Array.isArray(args))return reply({},400)
    params.push(operation,JSON.stringify(args))
   }
-  let db=process.env.DATABASE_URL
+  let db=process.env.CERBERUS_DATABASE_URL
   if(!db)return reply({error:'configuration'},503)
   const connection=new URL(db);connection.pathname='/elysium';connection.search='?sslmode=require';db=connection.href
   const host=connection.hostname
@@ -31,10 +31,9 @@ export default {async fetch(request){
    body:JSON.stringify({query,params}),signal:AbortSignal.timeout(15000)
   })
   const value=await response.json()
-  if(!response.ok&&probe) console.log({status:response.status,code:String(value.code||'').slice(0,12),reason:['password','role','database','endpoint','connection string','header','function','SSL','does not exist','permission denied'].filter(x=>String(value.message).includes(x)),dbMatch:new URL(db).pathname==='/elysium'},503)
+  if(!response.ok&&probe) console.log('device-db',response.status, String(value.code||'').slice(0,10),['password','role','database','endpoint','connection string','header','function','SSL','does not exist','permission denied','invalid','provided','authentication failed','missing','must','host','format','required','unsupported'].filter(x=>String(value.message).includes(x)))
   if(!response.ok)return reply({error:'database'},value.code==='42501'?403:503)
   const result=value.rows?.[0]?.result
-  if(probe)console.log('device validation',response.status,typeof result)
   if(probe)return result===false?reply({ready:true}):reply({error:'invalid result'},503)
   if(path==='/rpc'?result===undefined:typeof result!=='boolean')return reply({},503)
   return reply(result)
