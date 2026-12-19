@@ -37,3 +37,22 @@ footer{margin-top:24px;justify-content:space-between}
 nav{justify-content:space-between}nav button{padding:12px 3px;font-size:12px}.hero{padding:25px 18px 112px}.hero svg{height:140px;width:120%}.hero h1,.hero p{max-width:100%}.hero p{margin-bottom:17px}.hero .row{gap:6px}.hero button{padding:10px 12px}body{padding-top:16px}}
 #status{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0}#status button{border:0;min-height:38px;font-size:12px;padding:6px}
 @media(max-width:370px){nav button{font-size:11px;padding-inline:1px}header strong{font-size:18px}}
+header img{border-radius:28%;width:42px}
+.walk{background:linear-gradient(112deg,#202535,#18232b);border:1px solid #46515f;border-radius:18px;padding:16px 24px 22px;margin:0 0 18px}
+.walk .cap,.week .cap{margin:0;color:var(--sea)}.walk h2{outline:none;margin:14px 0 9px}.walk p{max-width:72ch;color:#d3d5e4}
+.steps{display:flex;gap:6px;margin-top:6px}.steps i{background:#393e51;border-radius:6px;flex:1;height:3px}.steps .passed{background:var(--sea)}
+.walk .ghost,.week .ghost{border:none;padding-inline:6px}
+.shortcuts button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;gap:12px;padding:14px 0}
+.shortcuts button:hover{color:var(--sea)}.shortcuts small{color:var(--lav);white-space:nowrap}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
+.day{flex-direction:column;gap:7px;padding:8px 0;border:1px solid transparent;background:#1f2230}
+.day.selected{border-color:var(--sea)}.day b{font:14px ui-monospace,monospace;color:var(--sea)}
+.bar{display:flex;width:9px;height:52px;align-items:end;border-radius:8px;background:#303346}.bar i{border-radius:8px;width:100%;background:linear-gradient(0deg,#96d5cc,#c0a8ee)}
+#matches{scroll-margin:20px}#status .row{flex-wrap:nowrap;gap:4px}
+[data-guest]{--lav:#f3b5d0;--sea:#f3d7aa;--line:#443242}
+[data-guest] .hero{background:linear-gradient(110deg,#2e1f2a,#3a2135)}
+[data-guest] .hero svg{filter:hue-rotate(65deg)}
+:focus-visible{outline-offset:2px}
+@media(max-width:720px){.walk{padding:10px 16px 16px}.walk h2{font-size:25px}.walk p{font-size:15px}.walk button{font-size:13px;padding:9px}.walk .row{gap:6px}.week{padding:12px}.day small{font-size:11px}header img{width:32px}#status{font-size:11px}#status button{padding-inline:4px}.shortcuts button{font-size:13px}}
+#status .row{flex:none}#status button,.walk .right{white-space:nowrap}
+@media(max-width:390px){.walk .cap{font-size:10px}.walk .right{padding-inline:0}.walk h2{font-size:23px}}
