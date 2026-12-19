@@ -4,6 +4,7 @@ Recent baseline, verified from repository history. Full prior details remain in 
 
 | Release | Changes |
 |---|---|
+| v1.3.0 | Ataraxia practice lessons, clearer Sharing, companion preview and daily layout. Eden opens independently of its optional cloud usage meter. |
 | v1.2.0 | Ataraxia first-use tour, searchable and editable history, weekly intensity display, quick regulation tools and separate glass icons and install identities for Ataraxia and Ariadne. |
 | v1.1.1 | Cerberus keeps verified Discord sessions usable when remembered-device checks are unavailable, including Eden and Asmodeus. |
 | v1.1.0 | Ataraxia check-ins, episode history, regulation and reflection tools, optional Ariadne companion posts with revocable access. |

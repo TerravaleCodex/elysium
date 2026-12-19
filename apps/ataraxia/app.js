@@ -21,7 +21,7 @@ function hero(tag,h,p,actions=''){return `<div class="hero">${art}${cap(tag)}<h1
 let state,feed,revision,availability,visitor,page='Today',busy=false,search='',pending
 function status(msg){$('#status').textContent=msg}
 function header(){
- $('header').innerHTML=row(`<img src="apple-touch-icon.png?v=120" alt=""><strong>${title}</strong>`)+row(guest?btn('Refresh','refresh'):`<a href="../../" aria-label="Back to Elysium">← Elysium</a>`+btn('⚓ Anchor','anchor','sea'))
+ $('header').innerHTML=row(`<img src="favicon.png?v=120" alt=""><strong>${title}</strong>`)+row(guest?btn('Refresh','refresh'):`<a href="../../" aria-label="Back to Elysium">← Elysium</a>`+btn('Tutorial','lesson:menu','ghost')+btn('Anchor','anchor','sea'))
 }
 function popup(name,html,submit,save='Save privately'){
  modal.setAttribute('aria-label',name)
@@ -55,7 +55,8 @@ async function commit(change){
 }
 async function publish(action,params={}){
  await api('/ataraxia/feed',{revision:feed.revision,action,...params})
- modal.close();feed=await api('/ataraxia/feed');availability=feed.availability;draw()
+ if(action==='publish'||action==='revoke')pending=null
+ page='Sharing';modal.close();feed=await api('/ataraxia/feed');availability=feed.availability;draw()
 }
 const active=()=>state?.episodes.find(e=>!e.end)
 const tools={
@@ -95,7 +96,7 @@ function entries(list){
  return list.map(e=>`<article class="entry">${cap([e.kind,e.topic,e.level!=null?e.level+'/10':'',e.episode?'Episode':''].filter(Boolean).join(' · '))}<small>${date(e.at)}</small>${para(e.feel)}
  ${Object.entries(e.values).map(([q,v])=>v?cap(q)+para(v):'').join('')}
  ${e.later?para('Revisit '+date(e.later))+(e.done?para('Reviewed'):btn('Mark reviewed','done:'+e.id)):''}
- ${row((['Pulse','Storm','Recovery'].includes(e.kind)?(feed.data?.recipient&&!feed.data.paused?btn('Draft update','draft:'+e.id):''):'')+(e.kind==='Codex'?'':btn('Edit','revise:'+e.id))+btn('Delete','delete:'+e.id,'ghost'))}</article>`).join('')||'<p>No entries here yet.</p>'
+ ${row((['Pulse','Storm','Recovery'].includes(e.kind)?(btn('Draft update','draft:'+e.id)):'')+(e.kind==='Codex'?'':btn('Edit','revise:'+e.id))+btn('Delete','delete:'+e.id,'ghost'))}</article>`).join('')||'<p>No entries here yet.</p>'
 }
 function stream(list,owner=false){
  return list.map(p=>`<article class="post">${cap(p.topic)}<small>${date(p.at)} · ${p.until?(p.until<=Date.now()?'Expired ':'Visible until ')+date(p.until):'Until removed'}</small>
@@ -113,29 +114,56 @@ function guestView(){
  '<section>'+cap('Your availability · visible to the owner for 12 hours')+para(visitor.availability?.text)+btn('Set availability','availability')+'</section>'+
  stream(visitor.posts.filter(p=>!p.until||p.until>Date.now()))
 }
+const companionURL=new URL('../../ariadne/',location.href).href
+const canPost=()=>Boolean(feed.data?.recipient&&!feed.data.paused)
+function audience(){
+ const f=feed.data
+ return !f?.recipient?'Only you · no companion connected':f.paused?'Only you · sharing paused':'One companion · '+f.recipient
+}
 function sharing(){
  const f=feed.data
- return hero('Ariadne · companion space','Share a moment.','Write a separate update about anything in your day. Your notes, episodes and drafts stay private.',f?.recipient&&!f.paused?btn('＋ Write a post','draft','primary'):'')+
- '<section>'+(!f?.recipient?cap('No companion connected')+'<p>Send the Ariadne link to your companion. After they sign in with Discord, ask for their account ID and verify it with them.</p>'+row(btn('Copy Ariadne link','link')+btn('Approve account','grant','primary')):
- cap(f.paused?'Sharing paused':'One approved companion')+para(f.recipient)+row(btn(f.paused?'Resume sharing':'Pause sharing','pause')+btn('Revoke access','revoke','danger')+btn('Copy link','link'))+
+ const connect='<ol class="invite"><li><h3>Send the link</h3><p>Send this link privately to one person. The link alone gives them no access.</p>'+row(btn('Copy Ariadne link','link','primary')+'<small>'+esc(companionURL)+'</small>')+'</li>'+
+ '<li><h3>Ask for their Ariadne ID</h3><p>They sign in with Discord, tap <b>Copy account ID</b> and send it back to you. Use the ID from Ariadne, not their Discord username.</p></li>'+
+ '<li><h3>Approve their account</h3><p>Check the ID with them first. They’ll only see posts you choose to publish.</p>'+btn('Approve account','grant')+'</li></ol>'
+ return '<div class="sharehead">'+row('<img src="../../ariadne/favicon.png?v=120" alt="">'+
+ '<div>'+cap('Ariadne')+'<h2>Sharing</h2></div>')+btn('Write a post','draft','primary')+'</div>'+
+ '<div class="split"><section>'+cap('Who can see my posts?')+para(audience())+
+ (!f?.recipient?connect:row(btn(f.paused?'Resume sharing':'Pause sharing','pause')+btn('Copy Ariadne link','link')+btn('Revoke access','revoke','danger'))+
+ '<p class="fine">Pause hides the whole feed. Revoking access clears all shared posts.</p>'+
  (availability?.text?'<hr>'+cap('Companion availability · '+date(availability.at))+para(availability.text):''))+'</section>'+
- (f?.recipient?'<h2>Shared posts</h2>'+stream(f.posts,true):'')
+ '<div>'+(pending?'<section>'+cap('Private draft · this tab only')+para(pending.body)+row(btn('Continue writing','edit')+btn('Discard','discard','ghost'))+'</section>':'')+
+ '<section>'+cap('Your posts')+(f?.posts?.length?stream(f.posts,true):'<h3>Nothing published yet</h3><p>Choose Write a post, check the preview, then publish. Your companion reads it at the same link. No message is sent automatically.</p>'+btn('Practise sharing','lesson:post','ghost'))+'</section></div></div>'
 }
 function draft(e){
- const f=feed.data
- if(!f?.recipient||f.paused){if(step>=0)step=4;navigate('Ariadne');return}
+ if(pending&&!e)return editDraft()
+ if(pending&&!confirm('Replace the draft in this tab?'))return
  pending={topic:e?.topic||'General',body:'',feel:e?.feel||'',impact:'',need:'',hours:'24'}
  editDraft()
 }
+function readPost(fd){
+ const v=Object.fromEntries(fd)
+ return {...v,hours:String(parseInt(v.hours)||0)}
+}
 function editDraft(){
  const p=pending
- popup('Ariadne · new post','<p>Only the fields you preview can be shared. Leave any optional field blank.</p>'+choices('topic','Topic',[...topics,'My guide'],p.topic)+field('body','What would you like them to know?',p.body,true)+
+ popup('Write a post',cap('Audience')+para(audience())+
+ field('body','What would you like them to know?',p.body,true)+
+ choices('topic','Topic',[...topics,'My guide'],p.topic)+
  line('feel','Feelings (optional)',p.feel)+line('impact','How this might show (optional)',p.impact,600)+line('need','What would help (optional)',p.need,600)+
- choices('hours','Visible for',['1 hour','6 hours','24 hours','168 hours','Until removed'],p.hours==='0'?'Until removed':p.hours+(p.hours==='1'?' hour':' hours')),fd=>{
- const v=Object.fromEntries(fd);pending={...v,hours:String(parseInt(v.hours)||0)}
- if(!v.body.trim())throw Error('Write a short update first.')
- popup('Only this will be shared',cap(v.topic)+para(v.body)+para(v.feel)+para(v.impact)+para(v.need)+cap(v.hours)+'<p>Visible to '+esc(feed.data.recipient)+'</p>'+btn('Edit','edit'),()=>publish('publish',{post:pending,hours:+pending.hours}),'Publish to Ariadne')
+ choices('hours','Visible for',['1 hour','6 hours','24 hours','168 hours','Until removed'],p.hours==='0'?'Until removed':p.hours+(p.hours==='1'?' hour':' hours'))+
+ '<small>Drafts stay in this tab until you reload or leave.</small>',fd=>{
+ pending=readPost(fd)
+ if(!pending.body.trim())throw Error('Write a short update first.')
+ const ready=canPost()
+ popup('Preview · not yet shared',cap('Audience')+para(audience())+stream([{...pending,at:Date.now(),until:pending.hours*3600000?Date.now()+pending.hours*3600000:0}])+
+ (ready?'<p>This will appear on Ariadne. Your private notes stay in Ataraxia.</p>':'<p>Publishing is off. Your draft will stay in this tab while you set up sharing.</p>')+
+ btn('Edit','edit'),async()=>{
+ if(!ready){modal.close();navigate('Sharing');return}
+ await publish('publish',{post:pending,hours:+pending.hours})
+ status('Published to Ariadne')
+ },ready?'Publish to Ariadne':feed.data?.recipient?'Manage sharing':'Connect a companion')
  },'Preview post')
+ modal.querySelector('form').oninput=e=>{pending=readPost(new FormData(e.currentTarget))}
 }
 function atlas(){
  const checks=state.entries.filter(e=>e.level!=null)
@@ -146,35 +174,32 @@ function atlas(){
  (closed.length?para(closed.length+' closed episodes · median '+(closed[Math.floor((closed.length-1)/2)]+closed[Math.floor(closed.length/2)])/2+' minutes'):'')+
  row(btn('Export private notes','export')+btn('Read local context','context'))+'</section>'
 }
-// Tour progress stays in this browser. The tour never creates a record.
-const tourKey='ataraxia.tour.v1'
-const guide=[
- ['Today','A moment or an episode?','Use Check in for a quick snapshot. Start episode links several moments together, even across days. Both stay private.','Check in','tool:Pulse'],
- ['Regulate','When words feel difficult','Anchor walks you through grounding without saving anything. Prism helps you explore a sudden shift in how you see someone. Buffer lets you set a decision aside.','Try Anchor','anchor'],
- ['Reflect','Make this yours','Add your warning signs, what helps and who you trust to your guide. Anchor can show those notes when you need them. Unspoken is a private place to draft a message.','Open my guide','tool:Codex'],
- ['History','Find a pattern','Choose a day to see the feelings you logged, or select an episode to follow it from the first check-in through recovery. You can also search your notes.','Search history','find'],
- ['Ariadne','Choose what leaves this space','You approve one companion. A post can be as simple as “Work was rough. I’m quiet tonight.” Only the fields in your preview are shared. You can set an expiry or pause access.','Return to Today','endtour']
-]
-let step=-1,dayFilter='',phrase='',syncedAt
-try{if(!guest&&localStorage.getItem(tourKey)!=='done')step=0}catch{}
-function finishTour(){
- step=-1
- try{localStorage.setItem(tourKey,'done')}catch{}
-}
-function tour(){
- if(step<0)return ''
- const [tab,heading,copy,label,action]=guide[step]
- return `<aside class="walk" aria-label="Ataraxia tutorial">
- ${row(cap('Quick tour  /  '+(step+1)+' of '+guide.length+'  ·  '+tab)+btn('Skip tour','skip','ghost right'))}
- <div class="steps">${guide.map((_,i)=>'<i class="'+(i<=step?'passed':'')+'"></i>').join('')}</div>
- <h2 tabindex="-1">${heading}</h2><p>${copy}</p>
- ${row((step?btn('Back','walk:'+(step-1)):'')+(step===guide.length-1?btn('Finish tour','endtour','primary'):btn('Next · '+guide[step+1][0],'walk:'+(step+1),'primary')+btn(label,action,'ghost')))}
- </aside>`
-}
+let dayFilter='',phrase='',syncedAt
 function navigate(target){
  page=target;search=dayFilter=phrase=''
  draw();window.scrollTo(0,0)
- if(step>=0)main.querySelector('.walk h2')?.focus({preventScroll:true})
+}
+function guide(which){
+ const safe='<p class="practice">Practice only · nothing is saved or shared</p>'
+ const sample='Work was rough today. I might be quiet tonight.'
+ if(which==='post')return popup('Practice · 1 of 3',safe+'<h2>Write a post</h2><p>Imagine your shift affected your mood. Edit this example or use it as it is.</p>'+
+ field('body','What would you like them to know?',sample,true)+line('need','What would help (optional)','Quiet company'),fd=>{
+ const body=fd.get('body').trim(),need=fd.get('need').trim()
+ if(!body)throw Error('Add a practice message.')
+ popup('Practice · 2 of 3',safe+'<h2>Check the audience</h2><p>Alex is a fictional approved companion. This is all Alex would see.</p>'+
+ stream([{topic:'Work',body,need,at:Date.now(),until:Date.now()+86400000}])+btn('Try again','lesson:post'),()=>{
+ popup('Practice · 3 of 3',safe+'<h2>Where does it go?</h2><p>On the real page, your companion opens the Ariadne link to read your post. They can’t see your private check-ins.</p><p>To try it for real, open Sharing. Copy the link, ask for their account ID and approve them. You still choose when to publish.</p>'+row(btn('Open Sharing','open:Sharing','primary')+btn('More practice','lesson:menu')))
+ },'Simulate publishing')
+ },'Preview practice post')
+ if(which==='check')return popup('Practice · check in',safe+'<h2>Choose a feeling or two</h2>'+choices('feel','How might you feel after a long shift?',moods.slice(0,8).concat(['Tired','Overwhelmed']),'',true)+scale,fd=>{
+ const feelings=fd.getAll('feel')
+ if(!feelings.length)throw Error('Select one feeling to try this.')
+ popup('Practice · your history',safe+'<h2>Your private check-in</h2><article class="entry">'+cap('Pulse · '+(modal.querySelector('[name=level]').dataset.touched?fd.get('level')+'/10':'Unrated'))+para(feelings.join(', '))+'</article><p>In the app, Save privately adds this to History. Choose Draft update there if you want to write a separate post.</p>'+row(btn('Practise sharing','lesson:post','primary')+btn('Go to Today','open:Today')))
+ },'Preview check-in')
+ if(which==='episode')return popup('Practice · episodes',safe+'<h2>Follow one difficult moment</h2><p>Choose Start episode on Today when you want to connect several updates. Imagine you just had a disagreement.</p>'+btn('Start practice episode','lesson:update','primary'))
+ if(which==='update')return popup('Practice · active episode',safe+cap('16:40 · Hurt, 8/10')+'<h2>What now?</h2><p>Use Anchor to ground yourself or add an update as your feelings change. In the app you can decide which entries belong to this episode.</p>'+btn('Add practice update','lesson:recovery','primary'))
+ if(which==='recovery')return popup('Practice · recovery',safe+cap('16:40 · Hurt, 8/10 → 17:12 · Tired, 4/10')+'<h2>Close it when you’re ready</h2><p>Close episode lets you record what helped. You can revisit the whole timeline in History.</p>'+btn('Finish practice','lesson:menu','primary'))
+ popup('Ataraxia · practice','<h2>What would you like to try?</h2><p>Use examples without changing your account.</p><div class="lessons">'+btn('Share a post with someone →','lesson:post')+btn('Log a private check-in →','lesson:check')+btn('Track an episode →','lesson:episode')+'</div>')
 }
 const dayKey=t=>new Date(t).toLocaleDateString('sv-SE')
 function week(){
@@ -187,7 +212,7 @@ function week(){
  const peak=scores.length?Math.max(...scores):null
  const label=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+', '+items.length+' entries'+(peak==null?'':', peak intensity '+peak+' of 10')
  return `<button class="day ${dayFilter===key?'selected':''}" data-act="day:${key}" aria-label="${label}"><small>${d.toLocaleDateString('en-GB',{weekday:'short'})}</small><span class="bar"><i style="height:${peak==null?0:5+peak*9}%"></i></span><b>${peak??(items.length?'•':'–')}</b></button>`
- }).join('')+'</div><small>Peak intensity / 10 &nbsp; · &nbsp; • Unrated &nbsp; – No entry</small></section>'
+ }).join('')+'</div><small>Peak / 10  ·  • Unrated  ·  – No entry</small></section>'
 }
 function historyResults(){
  const q=phrase.toLowerCase().trim()
@@ -222,20 +247,22 @@ function editEntry(e){
 function draw(){
  if(guest)return guestView()
  status('Synced '+syncedAt.toLocaleTimeString('en-GB')+' · '+(feed.data?.recipient&&!feed.data.paused?'Ariadne enabled':'Sharing off'))
- $('#status').insertAdjacentHTML('beforeend',row(btn('Tour','walk:0','ghost')+btn('Refresh','refresh','ghost')))
- const tabs=['Today','Regulate','Reflect','History','Ariadne']
+ $('#status').insertAdjacentHTML('beforeend',row(btn('Refresh','refresh','ghost')))
+ const tabs=['Today','Regulate','Reflect','History','Sharing']
  $('nav').innerHTML=tabs.map(n=>btn(n,'tab:'+n,n===page?'on':'')).join('')+''
  const a=active(),due=state.entries.filter(e=>e.later&&!e.done)
- const start=btn('＋ Check in','tool:Pulse','primary')+btn(a?'Close episode':'Start episode',a?'tool:Recovery':'tool:Storm')
+ const start=btn('Check in','tool:Pulse','primary')+(a?'':btn('Start episode','tool:Storm'))+btn('Write a post','draft','sharebtn')
  const ongoing=a?'<section>'+cap('Active episode · since '+date(a.start))+row(btn('Update','tool:Pulse')+btn('View timeline','episode:'+a.id)+btn('Close episode','tool:Recovery'))+'</section>':''
- if(page==='Today')main.innerHTML=hero(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),'How are you feeling?','Choose as many feelings as you need. A few seconds is enough.',start)+ongoing+
- '<div class="columns"><div>'+week()+'<h2>Latest moments</h2>'+entries(state.entries.filter(e=>!e.later||e.done).slice(0,2))+'</div><div><section>'+cap('Ariadne')+'<h3>Something on your mind?</h3><p>Share a workday, a small win or a change in mood.</p>'+btn(feed.data?.recipient&&!feed.data.paused?'Write a post':'Manage sharing','draft')+'</section>'+
- (due.length?'<h3>Set aside for later</h3>'+entries(due):'')+quickTools()+'</div></div>'
+ const recent=state.entries.filter(e=>!e.later||e.done).slice(0,2)
+ if(page==='Today')main.innerHTML=hero(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),'How are you feeling?','Check-ins stay private. Write a separate post to share your day.',start)+ongoing+
+ '<div class="audience">'+row('<img src="../../ariadne/favicon.png?v=120" alt="">'+cap('Ariadne')+'<span>'+esc(audience())+'</span>')+btn(canPost()?'Manage sharing →':feed.data?.recipient?'Sharing settings →':'Connect someone →','tab:Sharing','ghost')+'</div>'+
+ '<div class="dashboard">'+week()+quickTools()+'</div>'+
+ (due.length?'<h2>Set aside for later</h2>'+entries(due):'')+(recent.length?'<h2>Latest moments</h2><div class="grid">'+entries(recent)+'</div>':'')
  if(page==='Regulate')main.innerHTML=hero('Regulate','Take a moment.','You can use Anchor without logging anything.',btn('Open Anchor','anchor','sea'))+ongoing+cards(['Abyss','Buffer','Prism','Mirror','Repair','Unspoken'])
  if(page==='Reflect')main.innerHTML='<h2>My personal guide</h2><section>'+Object.entries(state.profile).map(([k,v])=>v?cap(k)+para(v):'').join('')+btn('Edit my guide','tool:Codex')+'</section>'+cards(['Self','Bond','Unspoken','Mirror','Prism','Repair'])+contextLinks()
  if(page==='History')main.innerHTML=historyPanel()
- if(page==='Ariadne')main.innerHTML=sharing()
- main.innerHTML=tour()+main.innerHTML+'<footer>Ataraxia · 1.2.0 '+btn('Hide view','lock','ghost')+'</footer>'
+ if(page==='Sharing')main.innerHTML=sharing()
+ main.innerHTML+='<footer>Ataraxia · 1.3.0 '+btn('Hide view','lock','ghost')+'</footer>'
 }
 function contextLinks(){
  return '<section>'+cap('Other Elysium tools')+row(btn('Read local context','context')+['Asphodel','Arcadia','Hypnos','Chronos','Eir','Mammon','Eden','Avalon'].map(n=>'<a href="../'+n.toLowerCase()+'/" target="_blank" rel="noopener">'+n+' ↗</a>').join(''))+'</section>'
@@ -273,24 +300,22 @@ document.addEventListener('click',event=>{
  if(!action)return
  const [cmd,id]=action.split(':')
  if(cmd==='anchor'||cmd==='ground'){if(!busy||!modal.open)anchor(+id||0);return}
- if(cmd==='close'){modal.close();return}
+ if(cmd==='close'){modal.close();if(page==='Sharing'&&state)draw();return}
  run(async()=>{
  switch(cmd){
  case 'login':return login()
  case 'lock':return locked('View locked · retry reopens with your saved session')
  case 'refresh':return refresh()
- case 'walk':step=Number(id);navigate(guide[step][0]);return
- case 'endtour':finishTour();navigate('Today');return
- case 'skip':finishTour();draw();return
- case 'find':$('#find').focus();return
+ case 'lesson':return guide(id)
+ case 'open':modal.close();navigate(id);return
+ case 'discard':pending=null;draw();return
  case 'revise':return editEntry(state.entries.find(e=>e.id===id))
- case 'tab':if(step>=0)step=guide.findIndex(t=>t[0]===id);navigate(id);return
+ case 'tab':navigate(id);return
  case 'tool':return compose(id)
  case 'draft':return draft(state.entries.find(e=>e.id===id))
  case 'edit':return editDraft()
  case 'day':case 'episode':case 'all':
   dayFilter=cmd==='day'?id:'';search=cmd==='episode'?id:'';phrase='';page='History'
-  if(step>=0)step=3
   draw();$('#matches').scrollIntoView({block:'start'});return
  case 'done':return commit(d=>{d.entries.find(e=>e.id===id).done=true})
  case 'delete':if(confirm('Delete this history entry? Episodes, guide settings and shared posts are separate.'))return commit(d=>{d.entries=d.entries.filter(e=>e.id!==id)});return
@@ -298,13 +323,13 @@ document.addEventListener('click',event=>{
  case 'export':{
  if(!confirm('Download all private notes and episodes as an unencrypted file?'))return
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='ataraxia-private.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return}
- case 'copy':case 'link':await navigator.clipboard.writeText(guest?visitor.id:new URL('../../ariadne/',location.href).href);status('Copied');return
+ case 'copy':case 'link':await navigator.clipboard.writeText(guest?visitor.id:companionURL);event.target.textContent=guest?'Account ID copied':'Link copied';return
  case 'grant':return popup('Approve one companion',line('account','Their Ariadne account ID'),fd=>{
  const id=fd.get('account').trim()
  if(!/^[\w-]{8,128}$/.test(id))throw Error('Check their account ID.')
  if(confirm('Allow '+id+' to see posts you publish from now on?'))return publish('grant',{id})
  },'Approve access')
- case 'pause':return publish('pause')
+ case 'pause':if(feed.data.paused&&!confirm('Make unexpired posts visible again to '+feed.data.recipient+'?'))return;return publish('pause')
  case 'revoke':if(confirm('Revoke access and clear all shared posts? Your private records will stay intact.'))return publish('revoke');return
  case 'remove':if(confirm('Remove this shared post?'))return publish('remove',{id});return
  case 'availability':return popup('Availability',field('text','Optional message · leave blank to clear',visitor.availability?.text,false,300),async fd=>{

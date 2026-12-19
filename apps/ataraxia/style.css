@@ -56,3 +56,55 @@ header img{border-radius:28%;width:42px}
 @media(max-width:720px){.walk{padding:10px 16px 16px}.walk h2{font-size:25px}.walk p{font-size:15px}.walk button{font-size:13px;padding:9px}.walk .row{gap:6px}.week{padding:12px}.day small{font-size:11px}header img{width:32px}#status{font-size:11px}#status button{padding-inline:4px}.shortcuts button{font-size:13px}}
 #status .row{flex:none}#status button,.walk .right{white-space:nowrap}
 @media(max-width:390px){.walk .cap{font-size:10px}.walk .right{padding-inline:0}.walk h2{font-size:23px}}
+
+/* Compact header and aligned daily panels */
+body{width:min(1080px,92%);padding-top:16px}
+header{padding-bottom:12px}header img{width:38px;height:38px;border-radius:0}header strong{font-size:26px;letter-spacing:-.02em}
+header button,header a{min-height:40px}header .ghost,header a{border:0;background:none;color:#ccc7dc}
+nav{gap:24px}nav button{padding:14px 2px;line-height:1.3}
+#status{min-height:42px}#status:empty{display:none}
+.hero{padding:36px 38px;margin-bottom:14px}
+.hero h1{font-size:clamp(32px,4.1vw,48px);margin:10px 0 12px}
+.hero .row{gap:8px}.hero p{max-width:53ch;margin-bottom:22px}
+.sharebtn{color:#ffdae4;border-color:#775063;background:#392836}
+.dashboard,.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin:0 0 24px}
+.split{align-items:start}
+.dashboard section{margin:0;display:flex;flex-direction:column;justify-content:space-between;padding:22px 26px}
+.dashboard .week .row{min-height:34px}.week .ghost{min-height:34px;padding-block:2px}
+.dashboard .bar{height:74px}.days{gap:8px}.day{background:#1c1f2b}
+.shortcuts .cap{margin:8px 0 16px}.shortcuts button{padding:13px 0}
+.audience,.sharehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;flex-wrap:wrap}
+.audience{padding:6px 16px;border:1px solid var(--line);border-radius:14px;color:var(--fade);font-size:14px}
+.audience .cap,.sharehead .cap{margin:0;color:#f5c1d8}.audience img{width:30px}.sharehead img{width:54px}
+.audience .ghost{padding-inline:4px;color:#f5c1d8;background:none;border:none}
+.sharehead h2{margin:0}.sharehead{padding:12px 0 8px}
+.invite{padding-left:24px;margin-bottom:0}.invite li{padding:15px 0 6px 8px;border-top:1px solid var(--line)}.invite li::marker{color:var(--lav);font:15px monospace}
+.invite h3{font:600 16px system-ui;letter-spacing:0;margin:0 0 6px}.invite p,.fine{font-size:14px}.fine{margin-top:16px}
+.practice{padding:12px;background:#1b3336;color:var(--sea);border-radius:8px}
+.lessons{display:grid;gap:10px}.lessons button{justify-content:space-between;padding:16px}
+dialog form>.ghost{margin:0 12px 12px 0}dialog form>.primary{margin-top:8px}
+@media(max-width:810px){.dashboard,.split{grid-template-columns:minmax(0,1fr)}.dashboard section{padding:18px}.dashboard .bar{height:44px}.days{gap:4px}.audience{gap:4px}.hero p{max-width:55%}}
+@media(max-width:720px){
+ header{gap:5px}header img{width:30px;height:30px}header .row{gap:4px}header strong{font-size:21px}
+ header a{font-size:0}header a:before{content:'←';font:22px system-ui}
+ nav{gap:0}nav button{padding:12px 1px}
+ .hero{padding:22px 16px 94px}.hero p{max-width:100%;font-size:14px;margin-bottom:16px}.hero svg{height:114px}
+ .hero button{padding-inline:10px;font-size:13px}.hero .row{gap:6px}
+ .audience{padding:10px 14px}.audience .row{gap:6px}.audience .row span:last-child{width:100%}
+ .audience .ghost{padding:6px 0;min-height:38px}.dashboard .week{padding:12px}
+ .split section{padding:18px}.split{gap:0}.sharehead{gap:4px}.sharehead img{width:38px}
+ .sharehead .primary{padding-inline:10px}.sharehead h2{font-size:25px}
+}
+@media(max-width:370px){header strong{font-size:19px}header button{padding:6px}header a{padding:4px}.hero button{font-size:12px;padding-inline:6px}.hero .row{gap:4px}.days{gap:2px}}
+@media(min-width:961px){
+ body:not([data-guest]){display:grid;grid-template-columns:auto 1fr auto;align-content:start}
+ body:not([data-guest]) header{display:contents}
+ body:not([data-guest]) header>.row:first-child{grid-column:1;grid-row:1}
+ body:not([data-guest]) header>.row:last-child{grid-column:3;grid-row:1;gap:5px}
+ body:not([data-guest]) nav{grid-column:2;grid-row:1;justify-content:center;border:0;gap:clamp(12px,2vw,24px)}
+ body:not([data-guest]) nav button{font-size:13px;min-height:54px}
+ body:not([data-guest]) #status,body:not([data-guest]) main{grid-column:1/-1;min-width:0}
+ body:not([data-guest]) #status{border-top:1px solid var(--line)}
+ header a,header button{padding-inline:12px}
+}
+@media(max-width:440px){.week>small{font-size:10px}}
