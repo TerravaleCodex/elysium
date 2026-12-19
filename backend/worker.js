@@ -9,8 +9,20 @@ function dataRpc(request,name,args={}){
  const secret=deviceSecret(request);
  return fetch(DATA_API+"/rpc/"+(secret?"cerberus_device_rpc":name),{method:"POST",headers:{...(secret?{}:{Authorization:request.headers.get("Authorization")||""}),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(secret?{device_secret:secret,operation:name,args}:args)});
 }
+async function checkDevice(secret){
+ try{
+  const res=await fetch(DATA_API+"/rpc/cerberus_device_check",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret})});
+  if(!res.ok){
+   const error=await res.json().catch(()=>({}));
+   const code=/^[A-Z0-9_]{4,16}$/.test(error?.code)?error.code:"upstream";
+   return {status:503,reason:code,http:res.status};
+  }
+  const valid=await res.json();
+  return {status:valid===true?200:valid===false?401:503};
+ }catch{return {status:503,reason:"unavailable"}}
+}
 async function owner(request){
- const secret=deviceSecret(request);if(secret){try{const res=await fetch(DATA_API+"/rpc/cerberus_device_check",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({device_secret:secret})});return res.ok?((await res.json())===true?200:401):503}catch{return 503}}
+ const secret=deviceSecret(request);if(secret)return (await checkDevice(secret)).status;
  const bearer=request.headers.get("Authorization");
  if(!bearer||!/^Bearer [A-Za-z0-9_.-]+$/.test(bearer)||bearer.length>12000)return 401;
  try{const res=await fetch(DATA_API+"/rpc/cerberus_owner",{method:"POST",headers:{Authorization:bearer,"Content-Type":"application/json",Accept:"application/json"},body:"{}"});if(!res.ok)return [401,403].includes(res.status)?401:503;return (await res.json())===true?200:403}catch{return 503}
@@ -191,6 +203,11 @@ export default{async fetch(request,env){
    const written=await env.VAULT.put(key,JSON.stringify(feed),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:"*"}});
    return written?respond(feed):respond({error:"Schedule changed. Refresh first."},409);
   }catch{return respond({error:"Schedule unavailable or invalid event details"},400)}
+ }
+ // Optional synthetic check. Never read a user credential or expose upstream response bodies.
+ if(request.method==="GET"&&url.pathname==="/health"&&url.searchParams.has("devices")){
+  const probe=await checkDevice("0".repeat(64));
+  return respond({deviceValidation:probe.status===401?"ready":"unavailable",http:probe.http,reason:probe.reason},probe.status===401?200:503)
  }
  if(request.method==="GET"&&["/","/health"].includes(url.pathname)){let storage="unavailable";try{if(env.VAULT){await env.VAULT.list({limit:1});storage="connected"}}catch{}return respond({service:"elysium-api",mode:"owner-sync",storage,authentication:"owner-verification",trustedDevices:true,sync:true,manualBackup:true},storage==="connected"?200:503)}
  if(url.pathname==="/session"&&request.method==="GET"){const status=await owner(request);return respond({authorized:status===200},status)}
