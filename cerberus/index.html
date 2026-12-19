@@ -116,9 +116,29 @@ async function boot(){
  const result=await res.json();if(result.authorized!==true){step("stepOwner","fail","Owner check");state("fail","PASSAGE DENIED","The server did not grant owner access.",true);return}
  const deviceBox=document.createElement('div');deviceBox.style.cssText='margin:16px auto;max-width:380px;text-align:left';deviceBox.innerHTML='<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="rememberDevice" checked> Remember this private device for 30 days</label><p style="font-size:12px">Only enable on your own device. Discord is still required to register or revoke access.</p><button type="button" id="manageDevices">Manage trusted devices</button><div id="deviceList" style="margin-top:8px"></div>';button.parentElement.append(deviceBox);
  const deviceRpc=async(name,body={})=>{const res=await fetch("https://ep-nameless-dew-bg4f856m.apirest.c-9.eu-central-1.aws.neon.tech/elysium/rest/v1/rpc/"+name,{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"});if(!res.ok)throw Error("Trusted device request failed ("+res.status+")");return res.json()};
- async function remember(){if(!el('rememberDevice').checked)return;const existing=JSON.parse(localStorage.getItem('elysium.trustedDevice')||'null');if(existing?.secret&&Date.parse(existing.expiresAt)>Date.now()){const res=await fetch(API+'/session',{headers:{Authorization:'Bearer device.'+existing.secret},cache:'no-store'});if(res.ok)return;if(res.status!==401&&res.status!==403)throw Error("Device validation unavailable")}const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');const registered=await deviceRpc('cerberus_device_register',{device_secret:secret,device_label: navigator.userAgent.includes('iPhone')?'iPhone':navigator.userAgent.includes('iPad')?'iPad':'Personal browser'});localStorage.setItem('elysium.trustedDevice',JSON.stringify({...registered,secret}));}
+ const deviceNotice=document.createElement('p');
+ deviceNotice.setAttribute('role','status');deviceBox.append(deviceNotice);
+ const trusted=await import('../apps/device-auth.js?v=32').catch(()=>null);
+ async function checkSavedDevice(){
+  if(!trusted?.rememberedDevice())return false;
+  try{
+   if(await trusted.rememberedToken()){
+    deviceNotice.textContent="This device is verified.";
+    return true;
+   }
+   return false;
+  }catch{
+   deviceNotice.textContent="Device verification is temporarily unavailable. You can enter with your verified Discord session. Your saved device is unchanged.";
+   return true; // Skip optional registration. The owner session was verified separately above.
+  }
+ }
+ const skipRegistration=checkSavedDevice();
+ async function remember(){
+  if(!el('rememberDevice').checked||await skipRegistration)return;
+  if(!trusted)throw Error("Device tools unavailable.");
+  const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');const registered=await deviceRpc('cerberus_device_register',{device_secret:secret,device_label: navigator.userAgent.includes('iPhone')?'iPhone':navigator.userAgent.includes('iPad')?'iPad':'Personal browser'});localStorage.setItem('elysium.trustedDevice',JSON.stringify({...registered,secret}));}
  el('manageDevices').onclick=async()=>{const list=el('deviceList');try{const devices=await deviceRpc('cerberus_devices');list.replaceChildren();for(const device of devices){const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;margin:8px 0';const label=document.createElement('span');label.textContent=device.label+' · '+(device.revokedAt?'Revoked':'Expires '+new Date(device.expiresAt).toLocaleDateString());row.append(label);if(!device.revokedAt){const revoke=document.createElement('button');revoke.textContent='Revoke';revoke.onclick=async()=>{if(!confirm('Revoke this device?'))return;await deviceRpc('cerberus_device_revoke',{device_id:device.id});const current=JSON.parse(localStorage.getItem('elysium.trustedDevice')||'null');if(current?.id===device.id)localStorage.removeItem('elysium.trustedDevice');el('manageDevices').click()};row.append(revoke)}list.append(row)}}catch(e){list.textContent=e.message}};
- step("stepOwner","pass","Owner check");state("pass","✓ PASSAGE GRANTED","Discord identity verified. Cerberus recognises the rightful owner.");button.textContent="Enter Elysium →";button.disabled=false;button.onclick=async()=>{button.disabled=true;try{await remember();returnToElysium()}catch(e){state("error","DEVICE REGISTRATION FAILED",e.message,true);button.disabled=false}};
+ step("stepOwner","pass","Owner check");state("pass","✓ PASSAGE GRANTED","Discord identity verified. Cerberus recognises the rightful owner.");button.textContent="Enter Elysium →";button.disabled=false;button.onclick=async()=>{button.disabled=true;try{await remember();returnToElysium()}catch(e){state("pass","DISCORD VERIFIED",e.message+" This device could not be remembered. You can still enter with Discord.",true);button.textContent="Continue with Discord →";button.onclick=returnToElysium;button.disabled=false}};
  }catch(e){
  const descriptions={VAULT:"Could not reach the Cloudflare vault.",SDK:"The Neon authentication client could not load or initialise.",SESSION:"Neon could not check the Discord session.",TOKEN:"The authenticated session could not provide a usable token.","TOKEN-ENDPOINT":"The Neon token endpoint could not be reached.",OWNER:"The owner verification request could not complete."};
  step(stage==="VAULT"?"stepVault":stage==="SDK"||stage==="SESSION"?"stepAuth":"stepOwner",stage.startsWith("TOKEN")?"idle":"fail",stage==="VAULT"?"Vault":stage==="SDK"||stage==="SESSION"?"Discord session":"Owner check");if(stage==="VAULT")el("connection").textContent="Vault / offline";failure(stage,descriptions[stage]||"An unexpected error occurred.");
