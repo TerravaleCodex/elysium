@@ -1,3 +1,4 @@
+import {ataraxia} from "./ataraxia.js";
 // Cerberus: all backup routes require a Neon-verified owner JWT.
 const DATA_API="https://ep-nameless-dew-bg4f856m.apirest.c-9.eu-central-1.aws.neon.tech/elysium/rest/v1";
 const ORIGIN="https://terravalecodex.github.io",CHUNK=8*1024*1024,MAX=8*1024*1024*1024;
@@ -24,6 +25,7 @@ export default{async fetch(request,env){
  const respond=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
  if(origin&&origin!==ORIGIN)return respond({error:"Forbidden origin"},403);
  if(request.method==="OPTIONS"){if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403);return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, PUT, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization, X-File-Name","Access-Control-Max-Age":"600"}})}
+ if(["/ataraxia","/ataraxia/feed","/ariadne"].includes(url.pathname))return ataraxia(request,env,respond,owner,dataRpc,readBounded);
  if(url.pathname==='/eir/calendar'&&request.method==='GET'){
   const status=await owner(request);
   if(status!==200)return respond({},status);
